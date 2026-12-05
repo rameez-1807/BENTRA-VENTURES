@@ -1,3 +1,4 @@
+import { enquiryEmailLink } from '../config/site';
 import React, { useState } from 'react';
 import { 
   ShieldCheck, 
@@ -88,17 +89,17 @@ export const PestControlPage: React.FC<PestControlPageProps> = ({ onOpenQuoteMod
     setSubmitted(true);
   };
 
-  const generateWhatsAppUrl = () => {
-    const text = `*BRENTRA PEST CONTROL ENQUIRY*%0A` +
-      `--------------------------------%0A` +
-      `*Name:* ${clientName || 'Client'}%0A` +
-      `*Phone:* ${clientPhone || 'Not provided'}%0A` +
-      `*Location:* ${propertyLocation || 'Patna/Bihar'}%0A` +
-      `*Property Type:* ${propertyType}%0A` +
-      `*Area:* ${propertyArea}%0A` +
-      `*Pest Problem:* ${pestProblem}%0A` +
-      `*Details:* ${encodeURIComponent(enquiryDetails || 'Need pest control inspection.')}`;
-    return `https://wa.me/919142144940?text=${text}`;
+  const generateEnquiryEmailUrl = () => {
+    const text = `*BRENTRA PEST CONTROL ENQUIRY*\n` +
+      `--------------------------------\n` +
+      `*Name:* ${clientName || 'Client'}\n` +
+      `*Phone:* ${clientPhone || 'Not provided'}\n` +
+      `*Location:* ${propertyLocation || 'Patna/Bihar'}\n` +
+      `*Property Type:* ${propertyType}\n` +
+      `*Area:* ${propertyArea}\n` +
+      `*Pest Problem:* ${pestProblem}\n` +
+      `*Details:* ${enquiryDetails || 'Need pest control inspection.'}`;
+    return enquiryEmailLink('Service enquiry', text);
   };
 
   return (
@@ -336,24 +337,21 @@ export const PestControlPage: React.FC<PestControlPageProps> = ({ onOpenQuoteMod
             {submitted ? (
               <div className="p-8 text-center space-y-4 bg-emerald-50 border border-emerald-200 rounded-2xl max-w-md mx-auto">
                 <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-                <h3 className="font-heading font-bold text-xl text-slate-900">Treatment Scheduled!</h3>
-                <p className="text-xs text-slate-600">
-                  Thank you, <strong className="text-slate-900">{clientName}</strong>. Our certified pest inspector has been booked for <strong className="text-slate-900">{pestProblem}</strong> at <strong className="text-slate-900">{propertyLocation}</strong>. We will contact you on <strong className="text-slate-900">{clientPhone}</strong>.
-                </p>
+                <h3 className="font-heading font-bold text-xl text-slate-900">Your message is ready</h3>
+                <p className="text-xs text-slate-600">Open your email app and send the draft to share your details with our team.</p>
                 <div className="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
                   <a
-                    href={generateWhatsAppUrl()}
+                    href={generateEnquiryEmailUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs"
                   >
-                    <MessageSquare className="w-4 h-4" /> Open in WhatsApp
+                    <MessageSquare className="w-4 h-4" /> Open email draft
                   </a>
                   <button
                     onClick={() => setSubmitted(false)}
                     className="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs"
-                  >
-                    Book Another Property
+                  > Edit details
                   </button>
                 </div>
               </div>
@@ -461,22 +459,22 @@ export const PestControlPage: React.FC<PestControlPageProps> = ({ onOpenQuoteMod
                     className="flex-1 py-3.5 rounded-xl bg-[#0A192F] hover:bg-[#1E3E62] text-white font-bold text-xs uppercase tracking-wider shadow-md transition-transform active:scale-95 cursor-pointer flex items-center justify-center gap-2"
                   >
                     <FileCheck2 className="w-4 h-4 text-cyan-400" />
-                    <span>Confirm Pest Control Booking</span>
+                    <span>Prepare email</span>
                   </button>
 
                   <a
-                    href={generateWhatsAppUrl()}
+                    href={generateEnquiryEmailUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider shadow-md transition-colors flex items-center justify-center gap-2"
                   >
                     <MessageSquare className="w-4 h-4" />
-                    <span>Quick WhatsApp Booking</span>
+                    <span>Email a booking enquiry</span>
                   </a>
                 </div>
 
                 <div className="text-center text-[11px] text-slate-500 pt-1">
-                  For immediate emergency pest treatment: <a href="tel:9065296294" className="font-bold text-slate-800 hover:underline">9065296294</a> / <a href="tel:+919142144940" className="font-bold text-slate-800 hover:underline">+91 91421 44940</a>
+                  For immediate emergency pest treatment: <a href="tel:9065296294" className="font-bold text-slate-800 hover:underline">9065296294</a>
                 </div>
 
               </form>

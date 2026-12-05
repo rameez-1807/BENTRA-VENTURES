@@ -1,3 +1,4 @@
+import { enquiryEmailLink } from '../../config/site';
 import React, { useState, useEffect } from 'react';
 import { 
   PartyPopper, 
@@ -212,13 +213,13 @@ export const EventHeroBanner: React.FC<EventHeroBannerProps> = ({
               </a>
 
               <a
-                href="https://wa.me/919065296294?text=Hello%20Brentra%20Events%20Desk,%20I%20would%20like%20to%20inquire%20about%20event%20booking%20and%20hospitality."
+                href={enquiryEmailLink()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-md flex items-center gap-1.5"
               >
                 <MessageSquare className="w-4 h-4" />
-                <span>WhatsApp Desk</span>
+                <span>Email the desk</span>
               </a>
 
               <a

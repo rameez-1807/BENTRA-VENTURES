@@ -45,13 +45,25 @@ const ScrollToTop: React.FC = () => {
 
   useEffect(() => {
     if (!hash) {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
-    } else {
-      const element = document.getElementById(hash.replace('#', ''));
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
+      window.scrollTo(0, 0);
+      return;
     }
+
+    const scrollToAnchor = () => {
+      const target = document.getElementById(hash.slice(1));
+      target?.scrollIntoView();
+      return Boolean(target);
+    };
+
+    if (scrollToAnchor()) return;
+    const main = document.getElementById('main-content');
+    if (!main) return;
+
+    const observer = new MutationObserver(() => {
+      if (scrollToAnchor()) observer.disconnect();
+    });
+    observer.observe(main, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, [pathname, hash]);
 
   return null;
@@ -59,17 +71,21 @@ const ScrollToTop: React.FC = () => {
 
 // Main App Container with Context
 const AppContent: React.FC = () => {
-  const { isOpen, selectedVertical, openQuoteModal, closeQuoteModal } = useQuote();
+  const { pathname } = useLocation();
+  const { isOpen, selectedVertical, initialDetails, openQuoteModal, closeQuoteModal } = useQuote();
 
   return (
     <div className="flex flex-col min-h-screen bg-white text-slate-800 antialiased selection:bg-[#0A192F] selection:text-white">
+      <a href="#main-content" className="sr-only z-[60] rounded-lg bg-white p-3 text-slate-900 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        Skip to content
+      </a>
       <ScrollToTop />
 
       {/* Global Brand Header with Collapsible Strip & MegaMenu */}
       <Header onOpenQuoteModal={openQuoteModal} />
 
       {/* Primary Suspense Router */}
-      <main className="flex-grow">
+      <main id="main-content" tabIndex={-1} className="min-w-0 flex-grow scroll-mt-24">
         <Suspense fallback={<PageLoader />}>
           <Routes>
             {/* Canonical Core Vertical Pages */}
@@ -85,7 +101,7 @@ const AppContent: React.FC = () => {
 
             {/* Corporate Leadership, Hub & Careers */}
             <Route path="/about" element={<CorporateOverviewPage onOpenQuoteModal={openQuoteModal} />} />
-            <Route path="/contact" element={<PatnaHubPage onOpenQuoteModal={openQuoteModal} />} />
+            <Route path="/contact" element={<PatnaHubPage onOpenQuoteModal={openQuoteModal} showContactForm />} />
             <Route path="/patna-hub" element={<PatnaHubPage onOpenQuoteModal={openQuoteModal} />} />
             <Route path="/careers-partners" element={<CareersPage onOpenQuoteModal={openQuoteModal} />} />
             <Route path="/admin" element={<AdminPage />} />
@@ -111,17 +127,19 @@ const AppContent: React.FC = () => {
       <Footer onOpenQuoteModal={openQuoteModal} />
 
       {/* Persistent Floating Conversion Widget (Desktop/Tablet) */}
-      <FloatingWidget onOpenQuoteModal={openQuoteModal} />
+      {!/^\/bentra-facility\/?$/i.test(pathname) && <FloatingWidget onOpenQuoteModal={openQuoteModal} />}
 
       {/* Mobile Sticky Bottom Action Bar */}
       <MobileBottomBar onOpenQuoteModal={openQuoteModal} />
 
       {/* Universal Quote & Booking Modal */}
-      <QuoteModal
-        isOpen={isOpen}
-        onClose={closeQuoteModal}
-        initialVertical={selectedVertical}
-      />
+      {isOpen && (
+        <QuoteModal
+          onClose={closeQuoteModal}
+          initialVertical={selectedVertical}
+          initialDetails={initialDetails}
+        />
+      )}
     </div>
   );
 };

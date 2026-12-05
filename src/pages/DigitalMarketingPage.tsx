@@ -1,3 +1,4 @@
+import { enquiryEmailLink } from '../config/site';
 import React, { useState } from 'react';
 import { 
   Megaphone, 
@@ -157,7 +158,7 @@ export const DigitalMarketingPage: React.FC<DigitalMarketingPageProps> = ({ onOp
     },
     {
       title: 'Google Ads & Meta Ads Management',
-      desc: 'High-ROI pay-per-click (PPC) campaigns generating direct WhatsApp enquiries, phone calls, and ecommerce sales.',
+      desc: 'High-ROI pay-per-click (PPC) campaigns generating direct customer enquiries, phone calls, and ecommerce sales.',
       icon: Megaphone
     }
   ];
@@ -167,17 +168,17 @@ export const DigitalMarketingPage: React.FC<DigitalMarketingPageProps> = ({ onOp
     setSubmitted(true);
   };
 
-  const generateWhatsAppUrl = () => {
-    const text = `*BRENTRA DIGITAL MARKETING ENQUIRY*%0A` +
-      `--------------------------------%0A` +
-      `*Business Name:* ${businessName || 'Business Client'}%0A` +
-      `*Contact Person:* ${contactName || 'Client'}%0A` +
-      `*Phone:* ${contactPhone || 'Not provided'}%0A` +
-      `*Business Type:* ${businessType}%0A` +
-      `*Services / Package:* ${requiredServices}%0A` +
-      `*Social / Website Links:* ${existingSocialLinks || 'Not available'}%0A` +
-      `*Goals:* ${encodeURIComponent(marketingGoals || 'Need marketing proposal.')}`;
-    return `https://wa.me/919142144940?text=${text}`;
+  const generateEnquiryEmailUrl = () => {
+    const text = `*BRENTRA DIGITAL MARKETING ENQUIRY*\n` +
+      `--------------------------------\n` +
+      `*Business Name:* ${businessName || 'Business Client'}\n` +
+      `*Contact Person:* ${contactName || 'Client'}\n` +
+      `*Phone:* ${contactPhone || 'Not provided'}\n` +
+      `*Business Type:* ${businessType}\n` +
+      `*Services / Package:* ${requiredServices}\n` +
+      `*Social / Website Links:* ${existingSocialLinks || 'Not available'}\n` +
+      `*Goals:* ${marketingGoals || 'Need marketing proposal.'}`;
+    return enquiryEmailLink('Service enquiry', text);
   };
 
   return (
@@ -490,24 +491,21 @@ export const DigitalMarketingPage: React.FC<DigitalMarketingPageProps> = ({ onOp
             {submitted ? (
               <div className="p-8 text-center space-y-4 bg-emerald-50 border border-emerald-200 rounded-2xl max-w-md mx-auto">
                 <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-                <h3 className="font-heading font-bold text-xl text-slate-900">Proposal Request Received!</h3>
-                <p className="text-xs text-slate-600">
-                  Thank you, <strong className="text-slate-900">{contactName}</strong> from <strong className="text-slate-900">{businessName}</strong>. Our digital marketing director has received your request for <strong className="text-slate-900">{requiredServices}</strong>. We will contact you on <strong className="text-slate-900">{contactPhone}</strong> with a detailed plan.
-                </p>
+                <h3 className="font-heading font-bold text-xl text-slate-900">Your message is ready</h3>
+                <p className="text-xs text-slate-600">Open your email app and send the draft to share your details with our team.</p>
                 <div className="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
                   <a
-                    href={generateWhatsAppUrl()}
+                    href={generateEnquiryEmailUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs"
                   >
-                    <MessageSquare className="w-4 h-4" /> Open in WhatsApp
+                    <MessageSquare className="w-4 h-4" /> Open email draft
                   </a>
                   <button
                     onClick={() => setSubmitted(false)}
                     className="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs"
-                  >
-                    Submit Another Brand
+                  > Edit details
                   </button>
                 </div>
               </div>
@@ -605,7 +603,7 @@ export const DigitalMarketingPage: React.FC<DigitalMarketingPageProps> = ({ onOp
                     rows={2}
                     value={marketingGoals}
                     onChange={(e) => setMarketingGoals(e.target.value)}
-                    placeholder="e.g. Generate 50 WhatsApp enquiries weekly, increase Instagram followers, launch brand video reel, etc."
+                    placeholder="e.g. Generate 50 customer enquiries weekly, increase Instagram followers, launch brand video reel, etc."
                     className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:border-pink-600 focus:outline-none"
                   ></textarea>
                 </div>
@@ -616,22 +614,22 @@ export const DigitalMarketingPage: React.FC<DigitalMarketingPageProps> = ({ onOp
                     className="flex-1 py-3.5 rounded-xl bg-[#0A192F] hover:bg-[#1E3E62] text-white font-bold text-xs uppercase tracking-wider shadow-md transition-transform active:scale-95 cursor-pointer flex items-center justify-center gap-2"
                   >
                     <FileCheck2 className="w-4 h-4 text-cyan-400" />
-                    <span>Submit Marketing Request</span>
+                    <span>Prepare email</span>
                   </button>
 
                   <a
-                    href={generateWhatsAppUrl()}
+                    href={generateEnquiryEmailUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider shadow-md transition-colors flex items-center justify-center gap-2"
                   >
                     <MessageSquare className="w-4 h-4" />
-                    <span>Instant WhatsApp Connect</span>
+                    <span>Email the team</span>
                   </a>
                 </div>
 
                 <div className="text-center text-[11px] text-slate-500 pt-1">
-                  Connect with our strategy team: <a href="tel:9065296294" className="font-bold text-slate-800 hover:underline">9065296294</a> / <a href="tel:+919142144940" className="font-bold text-slate-800 hover:underline">+91 91421 44940</a>
+                  Connect with our strategy team: <a href="tel:9065296294" className="font-bold text-slate-800 hover:underline">9065296294</a>
                 </div>
 
               </form>

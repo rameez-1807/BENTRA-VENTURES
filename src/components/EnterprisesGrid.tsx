@@ -30,7 +30,7 @@ export const ENTERPRISES_DATA: EnterpriseCardData[] = [
   {
     id: 'events-hospitality',
     title: 'Events & Entertainment (Hospitality)',
-    description: 'Corporate Summits, Luxury Banquets, Mega Weddings & Acoustic Production.',
+    description: 'Event planning and coordination for corporate and private occasions.',
     link: '/events-hospitality',
     image: '/img-events.jpg',
   },
@@ -51,14 +51,14 @@ export const ENTERPRISES_DATA: EnterpriseCardData[] = [
   {
     id: 'manpower-staffing',
     title: 'Manpower & Workforce Solutions',
-    description: 'Skilled Engineering, Industrial Workforce, Security Staffing & Recruitment Support.',
+    description: 'Housekeeping staff for offices, residential properties and commercial facilities.',
     link: '/manpower-staffing',
     image: '/img-manpower.jpg',
   },
   {
     id: 'facility-maintenance',
     title: 'Facility Maintenance (RO, AC, Electrical, AMC)',
-    description: 'Building Maintenance, AC Jet Wash, Commercial RO Water Systems & Preventive AMC.',
+    description: 'Daily maintenance services and routine upkeep for buildings and facilities.',
     link: '/bentra-facility',
     image: '/img-facility.jpg',
     badge: '< 60 Mins Dispatch',
@@ -78,60 +78,37 @@ export const EnterprisesGrid: React.FC = () => {
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16"
       aria-label="Our Conglomerate Enterprises and Services"
     >
-      {/* Centered Section Heading matching Reference Screenshot */}
-      <div className="text-center mb-10 sm:mb-12">
-        <h2 className="font-heading font-extrabold text-2xl sm:text-3xl md:text-4xl text-[#0E2442] tracking-wider uppercase">
-          OUR ENTERPRISES & SERVICES
+      <div className="mb-7 border-b border-slate-200 pb-5 sm:mb-9">
+        <h2 className="font-heading text-3xl font-bold tracking-tight text-[#0E2442] sm:text-4xl">
+          Explore our businesses
         </h2>
-        <div className="w-16 h-1 bg-[#00A3C4] mx-auto mt-3 rounded-full" />
-        <p className="text-slate-600 text-xs sm:text-sm md:text-base max-w-2xl mx-auto mt-3">
-          Explore our diversified conglomerate verticals powering commercial, industrial, and consumer growth across Bihar and Eastern India.
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
+          Construction, technology, facility management and more across Bihar and Eastern India.
         </p>
       </div>
 
-      {/* 4x2 Grid: 4 columns desktop, 2 columns tablet, 1 column mobile */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {ENTERPRISES_DATA.map((card) => (
           <Link
             key={card.id}
             to={card.link}
-            className="group relative rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 block min-h-[220px] sm:min-h-[240px] md:min-h-[250px] border border-slate-200/40 hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-[#00A3C4]"
-            aria-label={`${card.title} - Explore Vertical`}
+            className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0E2442]"
           >
-            {/* Background Photographic Image with Smooth Hover Zoom */}
-            <img
-              src={card.image}
-              alt={card.title}
-              loading="lazy"
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-            />
-
-            {/* Dark Gradient Overlay for Maximum Text Contrast */}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/60 to-slate-900/20 group-hover:from-slate-950/90 group-hover:via-slate-950/50 transition-colors" />
-
-            {/* Optional Top Badge */}
-            {card.badge && (
-              <div className="absolute top-3 right-3 z-10">
-                <span className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-[#00A3C4] text-white shadow-xs uppercase tracking-wide">
-                  {card.badge}
-                </span>
-              </div>
-            )}
-
-            {/* Bottom Card Content */}
-            <div className="relative z-10 p-5 flex flex-col justify-end h-full">
-              <h3 className="font-heading font-bold text-white text-base sm:text-lg leading-snug group-hover:text-amber-300 transition-colors">
+            <div className="aspect-[16/9] overflow-hidden bg-slate-100">
+              <img
+                src={card.image}
+                alt=""
+                loading="lazy"
+                className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+              />
+            </div>
+            <div className="flex flex-1 flex-col gap-2 p-5">
+              <h3 className="font-heading text-lg font-bold leading-snug text-[#0E2442]">
                 {card.title}
               </h3>
-              
-              <p className="text-slate-300 text-xs mt-1.5 line-clamp-2 leading-relaxed opacity-90">
-                {card.description}
-              </p>
-
-              <div className="mt-3.5 flex items-center gap-1.5 text-xs font-semibold text-[#38BDF8] group-hover:text-amber-300 transition-colors">
-                <span>Explore Vertical</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1.5" />
-              </div>
+              <p className="text-sm leading-relaxed text-slate-600">{card.description}</p>
+              {card.badge && <p className="text-xs font-semibold text-teal-800">{card.badge}</p>}
+              <ArrowRight aria-hidden="true" className="mt-auto h-5 w-5 text-teal-800" />
             </div>
           </Link>
         ))}

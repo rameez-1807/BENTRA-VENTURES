@@ -1,3 +1,4 @@
+import { enquiryEmailLink } from '../config/site';
 import React, { useState } from 'react';
 import { 
   Droplets, 
@@ -87,16 +88,16 @@ export const WaterTankCleaningPage: React.FC<WaterTankCleaningPageProps> = ({ on
     setBookingSubmitted(true);
   };
 
-  const generateWhatsAppUrl = () => {
-    const text = `*BRENTRA WATER TANK CLEANING BOOKING*%0A` +
-      `--------------------------------%0A` +
-      `*Name:* ${custName || 'Client'}%0A` +
-      `*Phone:* ${custPhone || 'Not provided'}%0A` +
-      `*Location:* ${tankLocation || 'Patna/Bihar'}%0A` +
-      `*Tank Type:* ${tankType}%0A` +
-      `*Capacity:* ${tankCapacity}%0A` +
-      `*Notes:* ${encodeURIComponent(cleaningRequirements || 'Need professional tank cleaning service.')}`;
-    return `https://wa.me/919142144940?text=${text}`;
+  const generateEnquiryEmailUrl = () => {
+    const text = `*BRENTRA WATER TANK CLEANING BOOKING*\n` +
+      `--------------------------------\n` +
+      `*Name:* ${custName || 'Client'}\n` +
+      `*Phone:* ${custPhone || 'Not provided'}\n` +
+      `*Location:* ${tankLocation || 'Patna/Bihar'}\n` +
+      `*Tank Type:* ${tankType}\n` +
+      `*Capacity:* ${tankCapacity}\n` +
+      `*Notes:* ${cleaningRequirements || 'Need professional tank cleaning service.'}`;
+    return enquiryEmailLink('Service enquiry', text);
   };
 
   return (
@@ -352,24 +353,21 @@ export const WaterTankCleaningPage: React.FC<WaterTankCleaningPageProps> = ({ on
             {bookingSubmitted ? (
               <div className="p-8 text-center space-y-4 bg-emerald-50 border border-emerald-200 rounded-2xl max-w-md mx-auto">
                 <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-                <h3 className="font-heading font-bold text-xl text-slate-900">Booking Confirmed!</h3>
-                <p className="text-xs text-slate-600">
-                  Thank you, <strong className="text-slate-900">{custName}</strong>. Our mechanized cleaning crew is scheduled for your <strong className="text-slate-900">{tankCapacity}</strong> ({tankType}) at <strong className="text-slate-900">{tankLocation}</strong>. We will contact you on <strong className="text-slate-900">{custPhone}</strong>.
-                </p>
+                <h3 className="font-heading font-bold text-xl text-slate-900">Your message is ready</h3>
+                <p className="text-xs text-slate-600">Open your email app and send the draft to share your details with our team.</p>
                 <div className="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
                   <a
-                    href={generateWhatsAppUrl()}
+                    href={generateEnquiryEmailUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs"
                   >
-                    <MessageSquare className="w-4 h-4" /> Open in WhatsApp
+                    <MessageSquare className="w-4 h-4" /> Open email draft
                   </a>
                   <button
                     onClick={() => setBookingSubmitted(false)}
                     className="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs"
-                  >
-                    Book Another Tank
+                  > Edit details
                   </button>
                 </div>
               </div>
@@ -460,22 +458,22 @@ export const WaterTankCleaningPage: React.FC<WaterTankCleaningPageProps> = ({ on
                     className="flex-1 py-3.5 rounded-xl bg-[#0A192F] hover:bg-[#1E3E62] text-white font-bold text-xs uppercase tracking-wider shadow-md transition-transform active:scale-95 cursor-pointer flex items-center justify-center gap-2"
                   >
                     <FileCheck2 className="w-4 h-4 text-cyan-400" />
-                    <span>Confirm Tank Cleaning Booking</span>
+                    <span>Prepare email</span>
                   </button>
 
                   <a
-                    href={generateWhatsAppUrl()}
+                    href={generateEnquiryEmailUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider shadow-md transition-colors flex items-center justify-center gap-2"
                   >
                     <MessageSquare className="w-4 h-4" />
-                    <span>Quick WhatsApp Booking</span>
+                    <span>Email a booking enquiry</span>
                   </a>
                 </div>
 
                 <div className="text-center text-[11px] text-slate-500 pt-1">
-                  For immediate tank cleaning: <a href="tel:9065296294" className="font-bold text-slate-800 hover:underline">9065296294</a> / <a href="tel:+919142144940" className="font-bold text-slate-800 hover:underline">+91 91421 44940</a>
+                  For immediate tank cleaning: <a href="tel:9065296294" className="font-bold text-slate-800 hover:underline">9065296294</a>
                 </div>
 
               </form>

@@ -1,3 +1,4 @@
+import { API_BASE } from '../../config/api';
 import React, { useState, useEffect } from 'react';
 import { 
   X, 
@@ -19,7 +20,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { BookingOrder, BookingStatus } from '../../types/facility';
-import { SITE_CONFIG } from '../../config/site';
+import { SITE_CONFIG, enquiryEmailLink } from '../../config/site';
 import { supabase } from '../../lib/supabase';
 
 interface LiveTrackingModalProps {
@@ -76,11 +77,10 @@ export const LiveTrackingModal: React.FC<LiveTrackingModalProps> = ({
     if (!liveBooking.id || !liveBooking.customer.phone) return;
     setIsRefreshing(true);
 
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
     const cleanPhone = liveBooking.customer.phone.replace(/\D/g, '').slice(-10);
 
     try {
-      const res = await fetch(`${apiUrl}/api/track/${liveBooking.id}?phone=${cleanPhone}`);
+      const res = await fetch(`${API_BASE}/api/track/${liveBooking.id}?phone=${cleanPhone}`);
       const data = await res.json();
       if (res.ok && data.success && data.booking) {
         setLiveBooking(prev => {
@@ -137,10 +137,10 @@ export const LiveTrackingModal: React.FC<LiveTrackingModalProps> = ({
     };
   }, [liveBooking?.id]);
 
-  const whatsappMsg = encodeURIComponent(
+  const supportMessage = (
     `Hello Brentra Facility! I am tracking my booking #${liveBooking.id} (${liveBooking.items.map(i => i.serviceName).join(', ')}) scheduled for ${liveBooking.slotDate} at ${liveBooking.customer.locality}.`
   );
-  const whatsappUrl = `https://wa.me/919142144940?text=${whatsappMsg}`;
+  const supportEmailUrl = enquiryEmailLink('Booking support', supportMessage);
 
   return (
     <div 
@@ -486,17 +486,17 @@ export const LiveTrackingModal: React.FC<LiveTrackingModalProps> = ({
 
         </div>
 
-        {/* Footer controls: WhatsApp & Support */}
+        {/* Footer controls: Email & Support */}
         <div className="p-4 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">
             <a
-              href={whatsappUrl}
+              href={supportEmailUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center gap-1.5 transition-colors shadow-xs"
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              <span>WhatsApp Support</span>
+              <span>Email support</span>
             </a>
           </div>
 

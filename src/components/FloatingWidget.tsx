@@ -1,3 +1,5 @@
+import { useLocation } from 'react-router-dom';
+import { whatsappLinkForPage } from '../config/site';
 import React, { useState, useEffect } from 'react';
 import { Phone, MessageSquare, CalendarClock, ArrowUp, X, Sparkles } from 'lucide-react';
 
@@ -6,6 +8,7 @@ interface FloatingWidgetProps {
 }
 
 export const FloatingWidget: React.FC<FloatingWidgetProps> = ({ onOpenQuoteModal }) => {
+  const { pathname } = useLocation();
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
 
@@ -22,7 +25,7 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({ onOpenQuoteModal
   };
 
   return (
-    <aside aria-label="Quick contact and support options" className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <aside aria-label="Quick contact and support options" className="fixed bottom-5 right-5 z-40 hidden flex-col lg:flex items-end gap-3">
       
       {/* Scroll to Top */}
       {showScrollTop && (
@@ -49,7 +52,7 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({ onOpenQuoteModal
           
           {/* Schedule Site Visit / Service Call Button */}
           <button
-            onClick={() => onOpenQuoteModal('construction-services')}
+            onClick={() => onOpenQuoteModal('realty-infrastructure')}
             className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#0A192F] hover:bg-[#1E3E62] text-white font-bold text-xs shadow-md transition-transform active:scale-95 cursor-pointer"
           >
             <CalendarClock className="w-4 h-4 text-amber-400" />
@@ -57,9 +60,9 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({ onOpenQuoteModal
             <span className="sm:hidden">Quote</span>
           </button>
 
-          {/* Direct WhatsApp Instant Support */}
+          {/* WhatsApp contact for the current service */}
           <a
-            href="https://wa.me/919142144940?text=Hello%20Brentra%20Ventures,%20I%20am%20inquiring%20about%20your%20services."
+            href={whatsappLinkForPage(pathname)}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition-colors"

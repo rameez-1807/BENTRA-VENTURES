@@ -1,3 +1,5 @@
+import { SITE_CONFIG } from '../config/site';
+import { API_BASE } from '../config/api';
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Wrench, 
@@ -13,7 +15,6 @@ import {
   Search,
   MapPin,
   ShoppingBag,
-  Star,
   Plus,
   Minus,
   Check,
@@ -40,10 +41,7 @@ import {
 } from '../types/facility';
 import { 
   FACILITY_CATEGORIES, 
-  FACILITY_SERVICES, 
-  PATNA_LOCALITIES, 
-  MOCK_REVIEWS,
-  MOCK_TECHNICIANS 
+  PATNA_LOCALITIES
 } from '../data/facilityData';
 import { ServiceDetailModal } from '../components/facility/ServiceDetailModal';
 import { CartDrawer } from '../components/facility/CartDrawer';
@@ -51,16 +49,33 @@ import { CheckoutModal } from '../components/facility/CheckoutModal';
 import { LiveTrackingModal } from '../components/facility/LiveTrackingModal';
 import { AdminDashboardModal } from '../components/facility/AdminDashboardModal';
 
+interface FacilityCatalogRow {
+  id: string;
+  category_id: string;
+  name: string;
+  tagline: string | null;
+  rating: number | string;
+  reviews_count: number;
+  duration_mins: number;
+  price: number | string;
+  original_price: number | string | null;
+  discount_pct: number;
+  image: string | null;
+  badge: string | null;
+  description: string | null;
+  included: string[] | null;
+  excluded: string[] | null;
+  add_ons: (Omit<ServiceAddon, 'id'> & { id?: string })[] | null;
+}
+
 interface FacilityServicesPageProps {
   onOpenQuoteModal?: (vertical?: string) => void;
 }
 
 export const FacilityServicesPage: React.FC<FacilityServicesPageProps> = ({ onOpenQuoteModal }) => {
   // Services & Categories State
-  const [services, setServices] = useState<ServiceItem[]>(() => {
-    const saved = localStorage.getItem('brentra_facility_services');
-    return saved ? JSON.parse(saved) : FACILITY_SERVICES;
-  });
+  const [services, setServices] = useState<ServiceItem[]>([]);
+  const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -77,43 +92,7 @@ export const FacilityServicesPage: React.FC<FacilityServicesPageProps> = ({ onOp
   // Bookings State
   const [bookings, setBookings] = useState<BookingOrder[]>(() => {
     const saved = localStorage.getItem('brentra_facility_bookings');
-    if (saved) return JSON.parse(saved);
-    
-    // Seed initial mock active order for demo
-    const initialBooking: BookingOrder = {
-      id: 'BF-PAT-92041',
-      createdAt: new Date().toISOString(),
-      customer: {
-        fullName: 'Dr. Alok Verma',
-        phone: '+91 94300 88000',
-        locality: 'Boring Road / Boring Canal Road',
-        flatHouseNo: 'Flat 402, Anand Heights',
-        landmark: 'Near Alankar Jewellers',
-        city: 'Patna',
-        pincode: '800001'
-      },
-      items: [
-        {
-          serviceId: 'srv-ac-foam-jet',
-          serviceName: 'Power Jet AC Deep Cleaning (Split/Window)',
-          price: 599,
-          quantity: 1,
-          addons: [{ id: 'addon-anti-bacterial-spray', name: 'Anti-Mold Sanitization Coating', price: 99 }]
-        }
-      ],
-      slotDate: 'Today',
-      slotTime: '12:00 PM - 02:00 PM (Afternoon)',
-      paymentMethod: 'cash_after_service',
-      paymentStatus: 'pending',
-      subtotal: 698,
-      serviceFee: 29,
-      discount: 0,
-      totalAmount: 727,
-      status: 'on_the_way',
-      technician: MOCK_TECHNICIANS[0],
-      otpCode: '5821'
-    };
-    return [initialBooking];
+    return saved ? JSON.parse(saved) : [];
   });
 
   // Modals state
@@ -135,8 +114,54 @@ export const FacilityServicesPage: React.FC<FacilityServicesPageProps> = ({ onOp
   }, [bookings]);
 
   useEffect(() => {
-    localStorage.setItem('brentra_facility_services', JSON.stringify(services));
-  }, [services]);
+    const controller = new AbortController();
+
+    async function loadCatalog() {
+      try {
+        const response = await fetch(`${API_BASE}/api/services`, { signal: controller.signal });
+        const data = await response.json();
+        if (!response.ok || !data.success || !Array.isArray(data.services)) {
+          throw new Error('Catalog unavailable');
+        }
+        const catalog: ServiceItem[] = data.services.map((row: FacilityCatalogRow) => ({
+          id: row.id,
+          categoryId: row.category_id,
+          name: row.name,
+          tagline: row.tagline ?? '',
+          rating: Number(row.rating),
+          reviewsCount: Number(row.reviews_count),
+          durationMins: Number(row.duration_mins),
+          price: Number(row.price),
+          originalPrice: Number(row.original_price ?? row.price),
+          discountPct: Number(row.discount_pct),
+          image: row.image || '/img-facility.jpg',
+          badge: row.badge ?? undefined,
+          description: row.description ?? '',
+          included: row.included ?? [],
+          excluded: row.excluded ?? [],
+          addOns: (row.add_ons ?? []).map((addon, index) => ({
+            ...addon,
+            id: addon.id ?? `${row.id}-addon-${index + 1}`,
+            price: Number(addon.price)
+          }))
+        }));
+        if (controller.signal.aborted) return;
+        setServices(catalog);
+        setCart((items) => items.flatMap((item) => {
+          const service = catalog.find((entry) => entry.id === item.service.id);
+          if (!service) return [];
+          const selectedIds = new Set(item.selectedAddons.map((addon) => addon.id));
+          return [{ ...item, service, selectedAddons: service.addOns.filter((addon) => selectedIds.has(addon.id)) }];
+        }));
+        setCatalogStatus('ready');
+      } catch {
+        if (!controller.signal.aborted) setCatalogStatus('error');
+      }
+    }
+
+    void loadCatalog();
+    return () => controller.abort();
+  }, []);
 
   // Cart operations
   const handleAddToCart = (service: ServiceItem, selectedAddons: ServiceAddon[] = []) => {
@@ -326,11 +351,12 @@ export const FacilityServicesPage: React.FC<FacilityServicesPageProps> = ({ onOp
             {/* Cart Button */}
             <button
               onClick={() => setCartDrawerOpen(true)}
+              disabled={catalogStatus !== 'ready'}
               className="px-3.5 py-1.5 rounded-xl bg-[#0788FF] hover:bg-[#0066CC] text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-blue-500/20 transition-all cursor-pointer"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               <span>Cart</span>
-              {totalCartCount > 0 && (
+              {catalogStatus === 'ready' && totalCartCount > 0 && (
                 <span className="px-1.5 py-0.5 rounded-full bg-white text-[#0788FF] text-[10px] font-extrabold">
                   {totalCartCount}
                 </span>
@@ -366,11 +392,7 @@ export const FacilityServicesPage: React.FC<FacilityServicesPageProps> = ({ onOp
               </p>
 
               {/* Trust Badges */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
-                <div className="p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                  <div className="text-lg font-black text-amber-400 font-mono">4.88 ★</div>
-                  <div className="text-[11px] text-slate-300">12,000+ Patna Ratings</div>
-                </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3">
                 <div className="p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
                   <div className="text-lg font-black text-[#0788FF] font-mono">&lt; 60 Mins</div>
                   <div className="text-[11px] text-slate-300">Fast Doorstep Arrival</div>
@@ -395,27 +417,6 @@ export const FacilityServicesPage: React.FC<FacilityServicesPageProps> = ({ onOp
                   className="w-full h-80 sm:h-96 object-cover opacity-90 hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#061426] via-transparent to-transparent" />
-                
-                {/* Floating Technician Pro Card */}
-                <div className="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-[#061426]/90 backdrop-blur-md border border-white/15 text-white flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <img 
-                      src={MOCK_TECHNICIANS[0].avatar} 
-                      alt="" 
-                      className="w-11 h-11 rounded-xl object-cover border border-blue-400"
-                    />
-                    <div>
-                      <div className="text-xs font-bold">{MOCK_TECHNICIANS[0].name}</div>
-                      <div className="text-[10px] text-blue-300">{MOCK_TECHNICIANS[0].specialization}</div>
-                      <div className="flex items-center gap-1 text-[10px] text-amber-400 font-bold mt-0.5">
-                        <Star className="w-3 h-3 fill-amber-400" /> {MOCK_TECHNICIANS[0].rating} • 1,400+ jobs
-                      </div>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[10px] font-bold">
-                    On Duty
-                  </span>
-                </div>
               </div>
             </div>
 
@@ -501,7 +502,9 @@ export const FacilityServicesPage: React.FC<FacilityServicesPageProps> = ({ onOp
                   : FACILITY_CATEGORIES.find(c => c.id === selectedCategory)?.name || 'Services'}
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Showing {filteredServices.length} verified services with upfront fixed prices & 30-day warranty.
+                {catalogStatus === 'loading' && 'Loading available services…'}
+                {catalogStatus === 'error' && 'Services are temporarily unavailable. Please try again later.'}
+                {catalogStatus === 'ready' && `Showing ${filteredServices.length} available services.`}
               </p>
             </div>
 
@@ -560,11 +563,7 @@ export const FacilityServicesPage: React.FC<FacilityServicesPageProps> = ({ onOp
                         </div>
                       )}
 
-                      <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs">
-                        <span className="flex items-center gap-1 bg-black/60 px-2 py-0.5 rounded-md backdrop-blur-sm text-amber-300 font-bold">
-                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                          {srv.rating} ({srv.reviewsCount})
-                        </span>
+                      <div className="absolute bottom-3 right-3 flex items-center text-white text-xs">
                         <span className="flex items-center gap-1 bg-black/60 px-2 py-0.5 rounded-md backdrop-blur-sm text-slate-200">
                           <Clock className="w-3 h-3" /> {srv.durationMins} mins
                         </span>
@@ -746,12 +745,9 @@ export const FacilityServicesPage: React.FC<FacilityServicesPageProps> = ({ onOp
                   <a href="tel:+919065296294" className="font-bold text-[#0788FF] hover:underline flex items-center gap-1">
                     <Phone className="w-3.5 h-3.5" /> 9065296294
                   </a>
-                  <a href="tel:+919142144940" className="font-bold text-[#0788FF] hover:underline flex items-center gap-1">
-                    <Phone className="w-3.5 h-3.5" /> +91 91421 44940
-                  </a>
                 </div>
                 <div className="text-[11px] text-slate-500">
-                  Address: Preven Vila, Flat 34, New Khajoorbana, Patna, Bihar – 800006
+                  Address: {SITE_CONFIG.headquarters.fullFormatted}
                 </div>
               </div>
             </div>
@@ -785,54 +781,9 @@ export const FacilityServicesPage: React.FC<FacilityServicesPageProps> = ({ onOp
         </div>
       </section>
 
-      {/* 7. VERIFIED PATNA CUSTOMER REVIEWS */}
-      <section className="py-16 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <span className="text-xs font-bold text-[#0788FF] uppercase tracking-wider">
-                Real Customer Feedback
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-[#061426]">
-                Rated 4.88/5 by Patna Residents
-              </h2>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {MOCK_REVIEWS.map((rev) => (
-              <div key={rev.id} className="p-5 rounded-2xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between space-y-4">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-1">
-                    {[...Array(rev.rating)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                    ))}
-                  </div>
-                  <p className="text-xs text-slate-700 leading-relaxed italic">
-                    "{rev.comment}"
-                  </p>
-                </div>
-
-                <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px]">
-                  <div>
-                    <div className="font-bold text-slate-900">{rev.customerName}</div>
-                    <div className="text-slate-500">{rev.locality}</div>
-                  </div>
-                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                    Verified
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-        </div>
-      </section>
-
       {/* 8. FLOATING STICKY CART BAR (when items in cart) */}
-      {totalCartCount > 0 && (
-        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-40 bg-[#061426] text-white p-4 rounded-2xl shadow-2xl border border-blue-900/60 flex items-center justify-between animate-slide-up">
+      {catalogStatus === 'ready' && totalCartCount > 0 && (
+        <div className="fixed bottom-20 left-4 right-4 lg:bottom-4 sm:left-auto sm:right-6 sm:w-96 z-40 bg-[#061426] text-white p-4 rounded-2xl shadow-2xl border border-blue-900/60 flex items-center justify-between animate-slide-up">
           <div>
             <div className="text-[11px] text-blue-300 font-bold uppercase tracking-wider">
               {totalCartCount} Service{totalCartCount > 1 ? 's' : ''} Added

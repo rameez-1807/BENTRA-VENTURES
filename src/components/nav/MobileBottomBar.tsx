@@ -1,12 +1,14 @@
+import { useLocation } from 'react-router-dom';
 import React from 'react';
 import { Phone, MessageSquare, Sparkles } from 'lucide-react';
-import { SITE_CONFIG } from '../../config/site';
+import { SITE_CONFIG, whatsappLinkForPage } from '../../config/site';
 
 interface MobileBottomBarProps {
   onOpenQuoteModal: (vertical?: string) => void;
 }
 
 export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({ onOpenQuoteModal }) => {
+  const { pathname } = useLocation();
   return (
     <aside 
       className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 py-2 px-3 lg:hidden shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
@@ -22,7 +24,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({ onOpenQuoteMod
         </a>
 
         <a
-          href={SITE_CONFIG.contacts.whatsappLink}
+          href={whatsappLinkForPage(pathname)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 hover:bg-emerald-100 active:scale-95 transition-all"

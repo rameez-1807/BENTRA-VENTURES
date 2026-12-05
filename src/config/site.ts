@@ -124,21 +124,21 @@ export const SITE_CONFIG = {
   description: 'Brentra Ventures drives regional economic transformation across Bihar through world-class Construction & Realty, Doorstep Facility Management, IT Engineering, Luxury Events, and FMCG Trade.',
   url: 'https://brentraventures.com',
   headquarters: {
-    address: 'Preven Vila, Flat 34, New Khajoorbana',
-    area: 'New Khajoorbana, Mahendru Area',
+    address: 'Preven Vila, Flat No. 34, New Khajoobana',
+    area: 'New Khajoobana',
     city: 'Patna',
     state: 'Bihar',
     pincode: '800006',
     country: 'India',
-    fullFormatted: 'Preven Vila, Flat 34, New Khajoorbana, Patna – 800006, Bihar, India'
+    fullFormatted: 'Preven Vila, Flat No. 34, New Khajoobana, Patna – 800006, Bihar, India'
   },
   contacts: {
     phone: '+91 90652 96294',
     phoneFormatted: '+91 90652 96294',
     phoneTel: 'tel:+919065296294',
-    whatsapp: '+91 91421 44940',
-    whatsappLink: 'https://wa.me/919142144940?text=Hello%20Brentra%20Ventures%2C%20I%20would%20like%20to%20inquire%20about%20your%20services.',
-    email: 'contact@brentraventures.com',
+    alternatePhoneFormatted: '+91 70042 77962',
+    alternatePhoneTel: 'tel:+917004277962',
+    email: 'brentraventures7@gmail.com',
     careersEmail: 'careers@brentraventures.com',
     supportEmail: 'support@brentraventures.com'
   },
@@ -183,3 +183,24 @@ export const SITE_CONFIG = {
   ]
 };
 
+
+export function enquiryEmailLink(subject = 'Brentra Ventures enquiry', body = '') {
+  return `mailto:${SITE_CONFIG.contacts.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+export const WHATSAPP_CONTACTS = {
+  management: { label: 'Management & other services', number: '919065296294' },
+  manpower: { label: 'Manpower & housekeeping', number: '919142144940' },
+  it: { label: 'IT services', number: '917004277962' }
+} as const;
+
+export function whatsappLink(sector: keyof typeof WHATSAPP_CONTACTS) {
+  const { number } = WHATSAPP_CONTACTS[sector];
+  return `https://wa.me/${number}`;
+}
+
+export function whatsappLinkForPage(pathname: string) {
+  if (pathname.startsWith('/manpower-staffing')) return whatsappLink('manpower');
+  if (pathname.startsWith('/it-digital')) return whatsappLink('it');
+  return whatsappLink('management');
+}

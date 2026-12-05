@@ -10,7 +10,7 @@ import {
   Compass,
   ArrowRight
 } from 'lucide-react';
-import { SITE_CONFIG } from '../config/site';
+import { SITE_CONFIG, whatsappLinkForPage } from '../config/site';
 import { MobileMenu } from './nav/MobileMenu';
 
 interface HeaderProps {
@@ -86,7 +86,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuoteModal }) => {
             </a>
             <span className="text-slate-600">|</span>
             <a 
-              href={SITE_CONFIG.contacts.whatsappLink}
+              href={whatsappLinkForPage(location.pathname)}
               target="_blank" 
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 transition-colors font-semibold"
@@ -152,12 +152,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuoteModal }) => {
               About Us
             </Link>
 
-            {/* 3. Director Message */}
+            {/* 3. Board of Directors */}
             <Link 
-              to="/about#director"
+              to="/about#directors"
               className="px-3 py-2 text-sm font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors rounded-lg"
             >
-              Director Message
+              Board of Directors
             </Link>
 
             {/* 4. Brentra Facility with bright cyan URBAN pill badge */}
@@ -216,13 +216,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuoteModal }) => {
                   </Link>
 
                   <Link 
-                    to="/about#director"
+                    to="/about#directors"
                     className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:text-[#0E2442] hover:bg-slate-50 transition-colors"
                   >
                     <Compass className="w-4 h-4 text-blue-600" />
                     <div>
-                      <div>Director's Message</div>
-                      <span className="text-[10px] text-slate-400 font-normal">Strategic roadmap & commitments</span>
+                      <div>Meet the Directors</div>
+                      <span className="text-[10px] text-slate-400 font-normal">Names and roles</span>
                     </div>
                   </Link>
 
@@ -279,7 +279,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuoteModal }) => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => onOpenQuoteModal('bentra-facility')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00A3C4] hover:bg-[#008CA8] active:scale-95 text-white font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00A3C4] hover:bg-[#008CA8] active:scale-95 text-white font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer"
             >
               <span>Book a Service</span>
             </button>
