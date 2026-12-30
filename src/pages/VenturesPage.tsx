@@ -34,7 +34,7 @@ export const VenturesPage: React.FC<VenturesPageProps> = ({ onOpenQuoteModal }) 
 
           <div className="flex flex-wrap items-center gap-4 pt-8">
             <button
-              onClick={() => onOpenQuoteModal('ventures')}
+              onClick={() => onOpenQuoteModal('healthcare-wellness')}
               className="px-6 py-3.5 rounded-xl bg-[#0A192F] hover:bg-[#1E3E62] text-white font-bold text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer"
             >
               Partner with Brentra Ventures
@@ -117,7 +117,7 @@ export const VenturesPage: React.FC<VenturesPageProps> = ({ onOpenQuoteModal }) 
 
                   <div className="pt-6 mt-4 border-t border-slate-100">
                     <button
-                      onClick={() => onOpenQuoteModal('ventures')}
+                      onClick={() => onOpenQuoteModal('healthcare-wellness')}
                       className="text-xs font-bold text-[#0A192F] hover:text-blue-900 flex items-center gap-1.5 cursor-pointer"
                     >
                       Inquire Distribution Terms <ArrowRight className="w-3.5 h-3.5" />

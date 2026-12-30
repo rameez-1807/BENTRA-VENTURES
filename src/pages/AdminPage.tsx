@@ -1,3 +1,4 @@
+import { API_BASE } from '../config/api';
 import React, { useState, useEffect } from 'react';
 import { 
   LayoutDashboard, 
@@ -75,10 +76,6 @@ export const AdminPage: React.FC = () => {
   const [otpVerifyError, setOtpVerifyError] = useState<string | null>(null);
   const [otpVerifySuccess, setOtpVerifySuccess] = useState<string | null>(null);
 
-  const apiUrl = import.meta.env.VITE_API_URL || 
-    (typeof window !== 'undefined' && window.location.hostname === 'localhost' 
-      ? 'http://localhost:5000' 
-      : 'https://bentra-ventures.onrender.com');
 
   const fetchAdminData = async (key: string) => {
     setIsLoading(true);
@@ -86,8 +83,8 @@ export const AdminPage: React.FC = () => {
 
     try {
       const [bookingsRes, leadsRes] = await Promise.all([
-        fetch(`${apiUrl}/api/admin/bookings`, { headers: { 'X-Admin-Key': key } }),
-        fetch(`${apiUrl}/api/admin/leads`, { headers: { 'X-Admin-Key': key } })
+        fetch(`${API_BASE}/api/admin/bookings`, { headers: { 'X-Admin-Key': key } }),
+        fetch(`${API_BASE}/api/admin/leads`, { headers: { 'X-Admin-Key': key } })
       ]);
 
       if (!bookingsRes.ok || !leadsRes.ok) {
@@ -144,7 +141,7 @@ export const AdminPage: React.FC = () => {
 
   const handleStatusChange = async (bookingId: string, newStatus: string) => {
     try {
-      const res = await fetch(`${apiUrl}/api/admin/bookings/${bookingId}/status`, {
+      const res = await fetch(`${API_BASE}/api/admin/bookings/${bookingId}/status`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -163,7 +160,7 @@ export const AdminPage: React.FC = () => {
   const handleAssignTechnician = async (bookingId: string) => {
     setIsAssigning(true);
     try {
-      const res = await fetch(`${apiUrl}/api/admin/bookings/${bookingId}/assign`, {
+      const res = await fetch(`${API_BASE}/api/admin/bookings/${bookingId}/assign`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -187,7 +184,7 @@ export const AdminPage: React.FC = () => {
     setOtpVerifySuccess(null);
 
     try {
-      const res = await fetch(`${apiUrl}/api/admin/bookings/${bookingId}/verify-otp`, {
+      const res = await fetch(`${API_BASE}/api/admin/bookings/${bookingId}/verify-otp`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -214,7 +211,7 @@ export const AdminPage: React.FC = () => {
 
   const handleLeadStatusChange = async (leadId: string, newStatus: string) => {
     try {
-      const res = await fetch(`${apiUrl}/api/admin/leads/${leadId}`, {
+      const res = await fetch(`${API_BASE}/api/admin/leads/${leadId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -293,7 +290,7 @@ export const AdminPage: React.FC = () => {
           </form>
 
           <div className="mt-6 pt-6 border-t border-slate-800 text-center text-[11px] text-slate-500">
-            Patna Operations Desk • Server: {apiUrl}
+            Patna Operations Desk • Server: {API_BASE}
           </div>
         </div>
       </div>

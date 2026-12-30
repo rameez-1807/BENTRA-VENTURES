@@ -230,15 +230,15 @@ export const EventsHospitalityPage: React.FC<EventsHospitalityPageProps> = ({ on
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleWhatsAppBooking = (eventOrPackage: EventItem | HospitalityPackage, guestCount?: number, budget?: number) => {
+  const handleEmailBooking = (eventOrPackage: EventItem | HospitalityPackage, guestCount?: number, budget?: number) => {
     const isPackage = 'tier' in eventOrPackage;
     const title = isPackage ? (eventOrPackage as HospitalityPackage).name : (eventOrPackage as EventItem).title;
-    const url = eventsService.generateWhatsAppUrl({
+    const url = eventsService.generateEnquiryEmailUrl({
       eventType: title,
       estimatedGuests: guestCount || (isPackage ? 500 : (eventOrPackage as EventItem).capacity),
       budgetRange: budget ? `₹${budget.toLocaleString('en-IN')}` : undefined
     });
-    window.open(url, '_blank', 'noopener,noreferrer');
+    window.location.href = url;
   };
 
   const handleResetFilters = () => {
@@ -362,7 +362,7 @@ export const EventsHospitalityPage: React.FC<EventsHospitalityPageProps> = ({ on
       <HospitalityConfigurator
         packages={packages}
         onSelectPackageForBooking={handleBookFromPackage}
-        onOpenWhatsApp={(pkg, count, budget) => handleWhatsAppBooking(pkg, count, budget)}
+        onOpenEmail={(pkg, count, budget) => handleEmailBooking(pkg, count, budget)}
       />
 
       {/* 4. MULTI-STEP DYNAMIC BOOKING & INQUIRY ENGINE */}
@@ -395,7 +395,7 @@ export const EventsHospitalityPage: React.FC<EventsHospitalityPageProps> = ({ on
         isOpen={isDetailModalOpen}
         onClose={handleCloseDetailModal}
         onBookEvent={handleBookFromEvent}
-        onOpenWhatsApp={(evt) => handleWhatsAppBooking(evt)}
+        onOpenEmail={(evt) => handleEmailBooking(evt)}
       />
 
       {/* 8. OFFICIAL POSTER ZOOM MODAL */}
@@ -432,16 +432,16 @@ export const EventsHospitalityPage: React.FC<EventsHospitalityPageProps> = ({ on
             <div className="p-4 bg-[#061426] text-white flex flex-wrap items-center justify-between gap-3 text-xs border-t border-white/10">
               <div>
                 <span className="text-slate-400">Patna Central Event Desk:</span>
-                <span className="font-bold text-white ml-1.5">9065296294 • +91 91421 44940</span>
+                <span className="font-bold text-white ml-1.5">9065296294</span>
               </div>
               <div className="flex items-center gap-2">
                 <a
-                  href={eventsService.generateWhatsAppUrl({ eventType: 'Brochure Inquiry' })}
+                  href={eventsService.generateEnquiryEmailUrl({ eventType: 'Brochure Inquiry' })}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5"
                 >
-                  <MessageSquare className="w-3.5 h-3.5" /> Book on WhatsApp
+                  <MessageSquare className="w-3.5 h-3.5" /> Enquire by email
                 </a>
                 <button
                   onClick={() => setIsPosterModalOpen(false)}

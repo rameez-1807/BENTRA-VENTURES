@@ -1,3 +1,4 @@
+import { API_BASE } from '../config/api';
 import React, { useState } from 'react';
 import { 
   Users, 
@@ -12,7 +13,9 @@ interface CareersPageProps {
 export const CareersPage: React.FC<CareersPageProps> = ({ onOpenQuoteModal }) => {
   const [activeTab, setActiveTab] = useState<'careers' | 'partners'>('careers');
   const [partnerType, setPartnerType] = useState('Civil Contractor / Masonry Crew');
-  const [partnerSubmitted, setPartnerSubmitted] = useState(false);
+  const [partnerReference, setPartnerReference] = useState('');
+  const [partnerError, setPartnerError] = useState('');
+  const [isSubmittingPartner, setIsSubmittingPartner] = useState(false);
   const [partnerName, setPartnerName] = useState('');
   const [partnerPhone, setPartnerPhone] = useState('');
   const [partnerCity, setPartnerCity] = useState('Patna');
@@ -48,9 +51,41 @@ export const CareersPage: React.FC<CareersPageProps> = ({ onOpenQuoteModal }) =>
     },
   ];
 
-  const handlePartnerSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setPartnerSubmitted(true);
+  const handlePartnerSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const phone = partnerPhone.replace(/[^\d+]/g, '');
+    if (!/^(?:\+91|0)?[6-9]\d{9}$/.test(phone)) {
+      setPartnerError('Enter a valid Indian mobile number.');
+      return;
+    }
+
+    const registration = String(new FormData(event.currentTarget).get('registration') ?? '').trim();
+    const details = registration ? `${partnerType} | Registration: ${registration}` : partnerType;
+    setPartnerError('');
+    setIsSubmittingPartner(true);
+    try {
+      const response = await fetch(`${API_BASE}/api/leads`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: partnerName.trim(),
+          phone,
+          locationName: partnerCity.trim(),
+          type: 'partner',
+          details,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success || !result.leadId) {
+        setPartnerError('We could not send your application. Please try again.');
+        return;
+      }
+      setPartnerReference(result.leadId);
+    } catch {
+      setPartnerError('We could not connect. Please try again.');
+    } finally {
+      setIsSubmittingPartner(false);
+    }
   };
 
   return (
@@ -69,7 +104,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({ onOpenQuoteModal }) =>
             Build your career with Eastern India's fastest-growing conglomerate, or register your transport fleet, building material manufacturing unit, or civil contracting crew as an empaneled Brentra Partner.
           </p>
 
-          <div className="flex items-center gap-3 pt-8">
+          <div className="flex flex-wrap items-center gap-3 pt-8">
             <button
               onClick={() => setActiveTab('careers')}
               className={`px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer ${
@@ -155,21 +190,23 @@ export const CareersPage: React.FC<CareersPageProps> = ({ onOpenQuoteModal }) =>
                 </p>
               </div>
 
-              {partnerSubmitted ? (
+              {partnerReference ? (
                 <div className="p-8 text-center space-y-3 bg-emerald-50 border border-emerald-200 rounded-2xl max-w-md mx-auto">
                   <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-                  <h3 className="font-heading font-bold text-lg text-slate-900">Empanelment Request Received!</h3>
+                  <h3 className="font-heading font-bold text-lg text-slate-900">Application received</h3>
                   <p className="text-xs text-slate-600">
-                    Thank you, <strong className="text-slate-900">{partnerName}</strong>. Our Vendor Procurement Officer will contact <strong className="text-slate-900">{partnerPhone}</strong> to inspect credentials and dispatch the vendor agreement.
+                    Your reference is <strong className="text-slate-900">{partnerReference}</strong>.
                   </p>
                 </div>
               ) : (
                 <form onSubmit={handlePartnerSubmit} className="space-y-4 text-xs">
+                  {partnerError && <p role="alert" className="text-red-700">{partnerError}</p>}
                   <div>
-                    <label className="block font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    <label htmlFor="partnerType" className="block font-bold text-slate-700 uppercase tracking-wider mb-2">
                       Partner Category
                     </label>
                     <select
+                      id="partnerType"
                       value={partnerType}
                       onChange={(e) => setPartnerType(e.target.value)}
                       className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm"
@@ -185,22 +222,24 @@ export const CareersPage: React.FC<CareersPageProps> = ({ onOpenQuoteModal }) =>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Company / Contractor Name *</label>
+                      <label htmlFor="partnerName" className="block font-bold text-slate-700 mb-1">Company / Contractor Name *</label>
                       <input
                         type="text"
                         required
-                        value={partnerName}
+                        id="partnerName"
+                      value={partnerName}
                         onChange={(e) => setPartnerName(e.target.value)}
                         placeholder="e.g. Maa Durga Civil Infra"
                         className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm"
                       />
                     </div>
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Contact Phone *</label>
+                      <label htmlFor="partnerPhone" className="block font-bold text-slate-700 mb-1">Contact Phone *</label>
                       <input
                         type="tel"
                         required
-                        value={partnerPhone}
+                        id="partnerPhone"
+                      value={partnerPhone}
                         onChange={(e) => setPartnerPhone(e.target.value)}
                         placeholder="+91 94300 XXXXX"
                         className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm"
@@ -210,20 +249,24 @@ export const CareersPage: React.FC<CareersPageProps> = ({ onOpenQuoteModal }) =>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Base District in Bihar *</label>
+                      <label htmlFor="partnerCity" className="block font-bold text-slate-700 mb-1">Base District in Bihar *</label>
                       <input
                         type="text"
                         required
-                        value={partnerCity}
+                        id="partnerCity"
+                      value={partnerCity}
                         onChange={(e) => setPartnerCity(e.target.value)}
                         placeholder="e.g. Patna, Danapur, Muzaffarpur"
                         className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm"
                       />
                     </div>
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">GSTIN / Trade Reg (If applicable)</label>
+                      <label htmlFor="registration" className="block font-bold text-slate-700 mb-1">GSTIN / Trade Reg (If applicable)</label>
                       <input
                         type="text"
+                        id="registration"
+                      name="registration"
+                        maxLength={100}
                         placeholder="e.g. 10AAAAA0000A1Z5"
                         className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm"
                       />
@@ -232,9 +275,10 @@ export const CareersPage: React.FC<CareersPageProps> = ({ onOpenQuoteModal }) =>
 
                   <button
                     type="submit"
+                    disabled={isSubmittingPartner}
                     className="w-full py-3.5 rounded-xl bg-[#0A192F] hover:bg-[#1E3E62] text-white font-bold text-xs uppercase tracking-wider shadow-md transition-transform active:scale-95 cursor-pointer"
                   >
-                    Submit Vendor Empanelment Application
+                    {isSubmittingPartner ? 'Sending…' : 'Send application'}
                   </button>
                 </form>
               )}

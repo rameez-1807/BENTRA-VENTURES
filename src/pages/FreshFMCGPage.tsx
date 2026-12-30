@@ -1,3 +1,4 @@
+import { enquiryEmailLink } from '../config/site';
 import React, { useState } from 'react';
 import { 
   Fish, 
@@ -38,23 +39,23 @@ export const FreshFMCGPage: React.FC<FreshFMCGPageProps> = ({ onOpenQuoteModal }
                         (iceCreamTubs * iceCreamRate) + 
                         (makhanaKg * makhanaRate);
 
-  const generateWhatsAppMessage = () => {
-    const text = `*BRENTRA FRESH WHOLESALE ORDER INQUIRY*%0A` +
-      `--------------------------------%0A` +
-      `*Buyer Type:* ${buyerType}%0A` +
-      `*Delivery Location:* ${deliveryLocation}%0A` +
-      `*Slot:* ${deliverySlot === 'morning' ? 'Morning 6:00 AM - 8:30 AM' : 'Evening 4:00 PM - 7:00 PM'}%0A` +
-      `--------------------------------%0A` +
-      `*Items Requested:*%0A` +
-      (eggTrays > 0 ? `• Farm Eggs: ${eggTrays} Trays (${eggTrays * 30} pcs) @ ₹${eggTrays * eggRate}%0A` : '') +
-      (chickenKg > 0 ? `• Processed Chicken: ${chickenKg} kg @ ₹${chickenKg * chickenRate}%0A` : '') +
-      (fishKg > 0 ? `• Fresh River Rohu Fish: ${fishKg} kg @ ₹${fishKg * fishRate}%0A` : '') +
-      (iceCreamTubs > 0 ? `• Brentra Ice Cream (4L Tubs): ${iceCreamTubs} tubs @ ₹${iceCreamTubs * iceCreamRate}%0A` : '') +
-      (makhanaKg > 0 ? `• Jumbo Makhana: ${makhanaKg} kg @ ₹${makhanaKg * makhanaRate}%0A` : '') +
-      `--------------------------------%0A` +
-      `*Est. Wholesale Total:* ₹${totalEstimate.toLocaleString('en-IN')}%0A` +
+  const generateEnquiryEmailUrl = () => {
+    const text = `*BRENTRA FRESH WHOLESALE ORDER INQUIRY*\n` +
+      `--------------------------------\n` +
+      `*Buyer Type:* ${buyerType}\n` +
+      `*Delivery Location:* ${deliveryLocation}\n` +
+      `*Slot:* ${deliverySlot === 'morning' ? 'Morning 6:00 AM - 8:30 AM' : 'Evening 4:00 PM - 7:00 PM'}\n` +
+      `--------------------------------\n` +
+      `*Items Requested:*\n` +
+      (eggTrays > 0 ? `• Farm Eggs: ${eggTrays} Trays (${eggTrays * 30} pcs) @ ₹${eggTrays * eggRate}\n` : '') +
+      (chickenKg > 0 ? `• Processed Chicken: ${chickenKg} kg @ ₹${chickenKg * chickenRate}\n` : '') +
+      (fishKg > 0 ? `• Fresh River Rohu Fish: ${fishKg} kg @ ₹${fishKg * fishRate}\n` : '') +
+      (iceCreamTubs > 0 ? `• Brentra Ice Cream (4L Tubs): ${iceCreamTubs} tubs @ ₹${iceCreamTubs * iceCreamRate}\n` : '') +
+      (makhanaKg > 0 ? `• Jumbo Makhana: ${makhanaKg} kg @ ₹${makhanaKg * makhanaRate}\n` : '') +
+      `--------------------------------\n` +
+      `*Est. Wholesale Total:* ₹${totalEstimate.toLocaleString('en-IN')}\n` +
       `Please confirm stock availability and dispatch time.`;
-    return `https://wa.me/919430088000?text=${text}`;
+    return enquiryEmailLink('Wholesale order enquiry', text);
   };
 
   return (
@@ -81,7 +82,7 @@ export const FreshFMCGPage: React.FC<FreshFMCGPageProps> = ({ onOpenQuoteModal }
               href="#order"
               className="px-6 py-3.5 rounded-xl bg-[#0A192F] hover:bg-[#1E3E62] text-white font-bold text-xs uppercase tracking-wider shadow-md transition-all"
             >
-              Configure Bulk Order & WhatsApp Launcher
+              Configure bulk order
             </a>
             <a
               href="#rate-card"
@@ -90,7 +91,7 @@ export const FreshFMCGPage: React.FC<FreshFMCGPageProps> = ({ onOpenQuoteModal }
               <Download className="w-4 h-4 text-emerald-600" /> Daily Patna Wholesale Rate Card
             </a>
             <button
-              onClick={() => onOpenQuoteModal('fresh-fmcg')}
+              onClick={() => onOpenQuoteModal('fmcg-beverages')}
               className="px-5 py-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold text-xs uppercase tracking-wider border border-emerald-200 transition-colors cursor-pointer"
             >
               Inquire Corporate Supply AMC
@@ -262,7 +263,7 @@ export const FreshFMCGPage: React.FC<FreshFMCGPageProps> = ({ onOpenQuoteModal }
                   <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
                     <span className="text-emerald-800 font-bold">{cat.stats}</span>
                     <button
-                      onClick={() => onOpenQuoteModal('fresh-fmcg')}
+                      onClick={() => onOpenQuoteModal('fmcg-beverages')}
                       className="text-slate-500 hover:text-black font-semibold cursor-pointer"
                     >
                       Inquire →
@@ -276,7 +277,7 @@ export const FreshFMCGPage: React.FC<FreshFMCGPageProps> = ({ onOpenQuoteModal }
         </div>
       </section>
 
-      {/* Quick-Bulk WhatsApp Order Launcher */}
+      {/* Bulk order enquiry */}
       <section id="order" className="py-20 bg-[#F8FAFC] border-b border-slate-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           
@@ -286,10 +287,10 @@ export const FreshFMCGPage: React.FC<FreshFMCGPageProps> = ({ onOpenQuoteModal }
                 Fast-Track Commercial Ordering
               </span>
               <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#0A192F]">
-                Quick-Bulk WhatsApp Order Launcher
+                Bulk order enquiry
               </h2>
               <p className="text-xs sm:text-sm text-slate-600">
-                Adjust desired quantities below. Your total is calculated live and formatted into an instant WhatsApp commercial dispatch order.
+                Adjust desired quantities below. Your estimated total is included in the email draft.
               </p>
             </div>
 
@@ -494,12 +495,12 @@ export const FreshFMCGPage: React.FC<FreshFMCGPageProps> = ({ onOpenQuoteModal }
 
               <div className="flex items-center gap-3">
                 <a
-                  href={generateWhatsAppMessage()}
+                  href={generateEnquiryEmailUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider shadow-md flex items-center gap-2 transition-transform active:scale-95 cursor-pointer"
                 >
-                  <MessageSquare className="w-4 h-4" /> Launch WhatsApp Commercial Order
+                  <MessageSquare className="w-4 h-4" /> Prepare order email
                 </a>
               </div>
             </div>

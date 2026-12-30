@@ -1,4 +1,4 @@
-import { Director, HeroSlide } from '../types';
+import { HeroSlide } from '../types';
 
 export const HERO_SLIDES: HeroSlide[] = [
   {
@@ -112,53 +112,6 @@ export const HERO_SLIDES: HeroSlide[] = [
     accentColor: '#00D2DF',
     iconName: 'HeartPulse',
     stats: { label: 'Active Retail Chemists', value: '1,200+' }
-  }
-];
-
-export const DIRECTORS: Director[] = [
-  {
-    id: 'md',
-    name: 'Shri Alok Kumar Verma',
-    role: 'Managing Director',
-    division: 'Strategy, Capital Allocation & Group Governance',
-    focus: 'Corporate governance, capital allocation, long-term enterprise vision, making Brentra an economic powerhouse in Eastern India.',
-    quote: 'Our core mandate is establishing institutional excellence across sectors—building transparent, dependable businesses that solve everyday infrastructure and lifestyle needs.',
-    message: 'We founded Brentra Ventures with the firm conviction that Bihar deserves corporate conglomerates operating with the governance standards of Tata and the agility of modern tech startups. Every vertical under our umbrella stands for absolute accountability to the consumer.',
-    initials: 'AV',
-    accentColor: '#00D2DF'
-  },
-  {
-    id: 'tech',
-    name: 'Er. Ritesh Ranjan',
-    role: 'Director – Technology & Digital Transformation',
-    division: 'Software Engineering, AI Workflows & IT Solutions',
-    focus: 'Software architecture, AI automation, seamless customer journey, and operational digitisation across all group companies.',
-    quote: 'Technology is not an isolated unit at Brentra; it is the nervous system connecting our logistics, construction, and client delivery.',
-    message: 'From real-time IoT tracking in our refrigerated FMCG trucks to proprietary estimation algorithms for ₹1,900/sq.ft turnkey homes, our engineering teams build software that drives real-world business efficiency and speed.',
-    initials: 'RR',
-    accentColor: '#38BDF8'
-  },
-  {
-    id: 'realty',
-    name: 'Sanjeev N. Singh',
-    role: 'Director – Infrastructure, Realty & Materials',
-    division: 'Civil Engineering, Turnkey Construction & Raw Material Supply',
-    focus: 'Engineering integrity, the ₹1,900/sq.ft turnkey delivery promise, vendor management, and strict safety standards.',
-    quote: 'We demystify real estate and construction. Delivering quality homes at predictable, fair pricing without compromise is our pledge to every family.',
-    message: 'Home construction in Eastern India had been plagued by opaque pricing and indefinite contractor delays. Our standardized ₹1,900/sq.ft blueprint with premium TMT steel, branded modular interiors, and milestone-linked audits sets a new benchmark.',
-    initials: 'SS',
-    accentColor: '#C5A880'
-  },
-  {
-    id: 'ops',
-    name: 'Prabhat K. Choudhary',
-    role: 'Director – Supply Chain, Services & Hospitality',
-    division: 'Perishable Logistics, Facility Maintenance & Events Management',
-    focus: 'Perishable logistics, cold-chain fulfillment, technician SLAs (Service Level Agreements), and experiential event execution.',
-    quote: 'Reliability in daily services and food supplies requires relentless precision. We build trust by delivering freshness and prompt support on ground every single day.',
-    message: 'Whether rushing an emergency AC technician to an office within 60 minutes or catering a 2,000-guest gala wedding with zero compromise on taste and hygiene, operational excellence is the heartbeat of our consumer-facing divisions.',
-    initials: 'PC',
-    accentColor: '#10B981'
   }
 ];
 

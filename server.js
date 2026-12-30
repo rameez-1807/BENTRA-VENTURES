@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import pg from 'pg';
 import dotenv from 'dotenv';
 import crypto from 'crypto';
@@ -16,12 +16,13 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const OTP_SALT = process.env.OTP_SALT || 'brentra_patna_secure_salt_2026';
-const ADMIN_API_KEY = process.env.ADMIN_API_KEY || 'brentra_admin_secret_2026_patna';
+const isVercel = process.env.VERCEL === '1';
+const OTP_SALT = process.env.OTP_SALT || (isVercel ? '' : 'brentra_patna_secure_salt_2026');
+const ADMIN_API_KEY = process.env.ADMIN_API_KEY || (isVercel ? '' : 'brentra_admin_secret_2026_patna');
 
 // Database Pool Configuration
 const dbConfig = process.env.DATABASE_URL
-  ? { connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } }
+  ? { connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, connectionTimeoutMillis: 8000 }
   : {
       host: process.env.DB_HOST,
       port: parseInt(process.env.DB_PORT || '5432', 10),
@@ -59,6 +60,12 @@ const defaultOrigins = [
   'http://127.0.0.1:5173',
   'http://127.0.0.1:5174'
 ];
+
+if (isVercel) {
+  for (const host of [process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]) {
+    if (host) allowedOrigins.push(`https://${host}`);
+  }
+}
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -109,6 +116,13 @@ app.get('/api/health', async (req, res) => {
     await pool.query('SELECT 1');
   } catch (err) {
     dbStatus = 'unhealthy';
+    const errorCode = typeof err?.code === 'string' && /^[A-Z0-9_]+$/.test(err.code)
+      ? err.code
+      : 'UNCLASSIFIED';
+    console.error('Database health check failed', {
+      code: errorCode,
+      configuration: process.env.DATABASE_URL ? 'DATABASE_URL' : 'DB_*'
+    });
   }
 
   res.status(dbStatus === 'ok' ? 200 : 503).json({
@@ -159,7 +173,7 @@ app.post('/api/leads', async (req, res) => {
   if (!parseResult.success) {
     return res.status(400).json({
       success: false,
-      error: parseResult.error.errors.map(e => e.message).join(', ')
+      error: parseResult.error.issues.map(e => e.message).join(', ')
     });
   }
 
@@ -247,7 +261,7 @@ const bookingInputSchema = z.object({
   items: z.array(z.object({
     serviceId: z.string(),
     quantity: z.number().int().min(1).default(1),
-    addons: z.array(z.any()).optional()
+    addons: z.array(z.object({ id: z.string() })).optional()
   })).min(1, 'Please select at least one service item'),
   promoCode: z.string().trim().optional(),
   paymentMethod: z.literal('cash_after_service').default('cash_after_service'),
@@ -260,7 +274,7 @@ app.post('/api/bookings', async (req, res) => {
   if (!parseResult.success) {
     return res.status(400).json({
       success: false,
-      error: parseResult.error.errors.map(e => e.message).join(', ')
+      error: parseResult.error.issues.map(e => e.message).join(', ')
     });
   }
 
@@ -293,12 +307,11 @@ app.post('/api/bookings', async (req, res) => {
   try {
     const serviceIds = items.map(i => i.serviceId);
     const dbServices = await pool.query(
-      'SELECT id, name, price FROM public.facility_services WHERE id = ANY($1)',
+      'SELECT id, name, price, add_ons FROM public.facility_services WHERE is_active = true AND id = ANY($1)',
       [serviceIds]
     );
 
-    const servicePriceMap = new Map();
-    dbServices.rows.forEach(s => servicePriceMap.set(s.id, { name: s.name, price: Number(s.price) }));
+    const servicePriceMap = new Map(dbServices.rows.map((service) => [service.id, service]));
 
     for (let idx = 0; idx < items.length; idx++) {
       const item = items[idx];
@@ -310,16 +323,29 @@ app.post('/api/bookings', async (req, res) => {
         });
       }
 
-      const lineTotal = serviceMeta.price * item.quantity;
-      subtotal += lineTotal;
+      const catalogAddons = new Map((serviceMeta.add_ons ?? []).map((addon, index) => {
+        const id = addon.id ?? `${item.serviceId}-addon-${index + 1}`;
+        return [id, { ...addon, id, price: Number(addon.price) }];
+      }));
+      const addons = [];
+      for (const id of new Set((item.addons ?? []).map((addon) => addon.id))) {
+        const addon = catalogAddons.get(id);
+        if (!addon) {
+          return res.status(400).json({ success: false, error: 'A selected add-on is unavailable.' });
+        }
+        addons.push(addon);
+      }
+      const unitPrice = Number(serviceMeta.price);
+      const addonsPrice = addons.reduce((sum, addon) => sum + addon.price, 0);
+      subtotal += (unitPrice + addonsPrice) * item.quantity;
 
       normalizedItems.push({
         lineNo: idx + 1,
         serviceId: item.serviceId,
         serviceName: serviceMeta.name,
-        unitPrice: serviceMeta.price,
+        unitPrice,
         quantity: item.quantity,
-        addons: item.addons || []
+        addons
       });
     }
 
@@ -351,7 +377,10 @@ app.post('/api/bookings', async (req, res) => {
     const totalAmount = Math.max(0, subtotal + serviceFee - discount);
 
     // 3. Generate Secure 4-Digit OTP and Keyed Hash (S-7 / Safe Baseline)
-    const plainOtp = Math.floor(1000 + Math.random() * 9000).toString();
+    if (!OTP_SALT) {
+      return res.status(503).json({ success: false, error: 'Booking verification is temporarily unavailable.' });
+    }
+    const plainOtp = crypto.randomInt(1000, 10000).toString();
     const otpHash = hashOtp(plainOtp);
 
     // 4. Generate Booking ID
@@ -858,7 +887,7 @@ app.post('/api/event-inquiries', async (req, res) => {
   if (!parseResult.success) {
     return res.status(400).json({
       success: false,
-      error: parseResult.error.errors.map(e => e.message).join(', ')
+      error: parseResult.error.issues.map(e => e.message).join(', ')
     });
   }
 
@@ -1087,6 +1116,9 @@ app.post('/api/admin/bookings/:id/status', requireAdmin, async (req, res) => {
 });
 
 app.post('/api/admin/bookings/:id/verify-otp', requireAdmin, async (req, res) => {
+  if (!OTP_SALT) {
+    return res.status(503).json({ success: false, error: 'Booking verification is temporarily unavailable.' });
+  }
   const { id } = req.params;
   const { otp } = req.body;
 
@@ -1161,6 +1193,10 @@ app.post('/api/admin/bookings/:id/verify-otp', requireAdmin, async (req, res) =>
 // --------------------------------------------------------------------
 // 8. STATIC ASSETS & SPA ROUTING
 // --------------------------------------------------------------------
+app.use('/api', (_req, res) => {
+  res.status(404).json({ success: false, error: 'API endpoint not found.' });
+});
+
 app.use(express.static(path.join(__dirname, 'dist')));
 
 app.use((req, res) => {
@@ -1185,6 +1221,10 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🚀 Brentra Ventures Enterprise Backend listening on port ${PORT}`);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Brentra Ventures API listening on port ${PORT}`);
+  });
+}
+
+export default app;

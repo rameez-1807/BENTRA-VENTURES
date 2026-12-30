@@ -18,13 +18,13 @@ import { HOSPITALITY_PACKAGES } from '../../data/eventsData';
 interface HospitalityConfiguratorProps {
   packages: HospitalityPackage[];
   onSelectPackageForBooking: (pkg: HospitalityPackage, guestCount: number, calculatedBudget: number) => void;
-  onOpenWhatsApp: (pkg: HospitalityPackage, guestCount: number, calculatedBudget: number) => void;
+  onOpenEmail: (pkg: HospitalityPackage, guestCount: number, calculatedBudget: number) => void;
 }
 
 export const HospitalityConfigurator: React.FC<HospitalityConfiguratorProps> = ({
   packages,
   onSelectPackageForBooking,
-  onOpenWhatsApp
+  onOpenEmail
 }) => {
   const [selectedTier, setSelectedTier] = useState<HospitalityTier>('Bespoke');
   const [guestCount, setGuestCount] = useState<number>(650);
@@ -269,11 +269,11 @@ export const HospitalityConfigurator: React.FC<HospitalityConfiguratorProps> = (
               </button>
 
               <button
-                onClick={() => onOpenWhatsApp(activePackage, guestCount, grandTotal)}
+                onClick={() => onOpenEmail(activePackage, guestCount, grandTotal)}
                 className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md"
               >
                 <MessageSquare className="w-4 h-4" />
-                <span>Inquire via WhatsApp Desk</span>
+                <span>Enquire by email</span>
               </button>
             </div>
 

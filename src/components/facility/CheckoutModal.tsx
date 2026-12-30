@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { API_BASE } from '../../config/api';
+import React, { useRef, useState } from 'react';
 import { 
   X, 
   Calendar, 
@@ -36,6 +36,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   discountAmount,
   onBookingSuccess
 }) => {
+  const lastRequest = useRef<{ body: string; key: string } | null>(null);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -48,10 +49,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const formatDate = (d: Date) => d.toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric' });
 
+  const dateValue = (date: Date) => date.toLocaleDateString('sv-SE');
   const dateOptions = [
-    { label: 'Today', dateStr: formatDate(today) },
-    { label: 'Tomorrow', dateStr: formatDate(tomorrow) },
-    { label: 'Day After', dateStr: formatDate(dayAfter) }
+    { label: 'Today', dateStr: formatDate(today), value: dateValue(today) },
+    { label: 'Tomorrow', dateStr: formatDate(tomorrow), value: dateValue(tomorrow) },
+    { label: 'Day After', dateStr: formatDate(dayAfter), value: dateValue(dayAfter) }
   ];
 
   const timeSlots = [
@@ -61,7 +63,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     '06:00 PM - 08:00 PM (Late Evening)'
   ];
 
-  const [selectedDate, setSelectedDate] = useState(dateOptions[0].dateStr);
+  const [selectedDate, setSelectedDate] = useState(dateOptions[0].value);
   const [selectedTime, setSelectedTime] = useState(timeSlots[0]);
 
   // Step 2: Address & Contact Details
@@ -131,16 +133,17 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       customerNotes: customerNotes.trim() || undefined
     };
 
-    const apiUrl = import.meta.env.VITE_API_URL || 
-      (typeof window !== 'undefined' && window.location.hostname === 'localhost' 
-        ? 'http://localhost:5000' 
-        : 'https://bentra-ventures.onrender.com');
 
     try {
-      const response = await fetch(`${apiUrl}/api/bookings`, {
+      const body = JSON.stringify(payload);
+      if (lastRequest.current?.body !== body) {
+        lastRequest.current = { body, key: crypto.randomUUID() };
+      }
+
+      const response = await fetch(`${API_BASE}/api/bookings`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ ...payload, idempotencyKey: lastRequest.current.key })
       });
 
       if (response.ok) {
@@ -164,84 +167,25 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             slotTime: selectedTime,
             paymentMethod: 'cash_after_service',
             paymentStatus: 'pending',
-            subtotal: Number(data.subtotal || itemsSubtotal),
-            serviceFee: Number(data.serviceFee || serviceFee),
-            discount: Number(data.discount || discountAmount),
+            subtotal: Number(data.subtotal ?? itemsSubtotal),
+            serviceFee: Number(data.serviceFee ?? serviceFee),
+            discount: Number(data.discount ?? discountAmount),
             promoCode: appliedPromo,
-            totalAmount: Number(data.totalAmount || estimatedTotal),
+            totalAmount: Number(data.totalAmount ?? estimatedTotal),
             status: 'confirmed',
             customerNotes,
-            otpCode: data.otp || Math.floor(1000 + Math.random() * 9000).toString()
+            otpCode: data.otp ?? ''
           };
 
+          lastRequest.current = null;
           onBookingSuccess(confirmedOrder);
           onClose();
           return;
         }
       }
-    } catch (err: any) {
-      console.warn('Backend API unreachable, saving booking directly to Supabase:', err);
-    }
-
-    // Direct Supabase Fallback ensuring zero lost bookings in production
-    try {
-      const fallbackBookingId = `BF-PAT-${Math.floor(10000 + Math.random() * 90000)}`;
-      const fallbackOtp = Math.floor(1000 + Math.random() * 9000).toString();
-
-      const { data, error } = await supabase.from('facility_bookings').insert({
-        id: fallbackBookingId,
-        customer_name: address.fullName,
-        phone: `+91 ${cleanPhone}`,
-        alternate_phone: address.alternatePhone || null,
-        locality: address.locality,
-        flat_house_no: address.flatHouseNo,
-        landmark: address.landmark || null,
-        city: address.city || 'Patna',
-        pincode: address.pincode.trim(),
-        total_amount: estimatedTotal,
-        payment_method: 'cash_after_service',
-        payment_status: 'pending',
-        status: 'confirmed',
-        otp_code: fallbackOtp,
-        customer_notes: customerNotes.trim() || null
-      }).select();
-
-      if (!error && data && data.length > 0) {
-        const confirmedOrder: BookingOrder = {
-          id: fallbackBookingId,
-          createdAt: new Date().toISOString(),
-          customer: {
-            ...address,
-            phone: `+91 ${cleanPhone}`
-          },
-          items: cartItems.map(item => ({
-            serviceId: item.service.id,
-            serviceName: item.service.name,
-            price: item.service.price,
-            quantity: item.quantity,
-            addons: item.selectedAddons || []
-          })),
-          slotDate: selectedDate,
-          slotTime: selectedTime,
-          paymentMethod: 'cash_after_service',
-          paymentStatus: 'pending',
-          subtotal: itemsSubtotal,
-          serviceFee: serviceFee,
-          discount: discountAmount,
-          promoCode: appliedPromo,
-          totalAmount: estimatedTotal,
-          status: 'confirmed',
-          customerNotes,
-          otpCode: fallbackOtp
-        };
-
-        onBookingSuccess(confirmedOrder);
-        onClose();
-      } else {
-        setErrorMessage('Unable to confirm booking. Please call Patna dispatch at +91 90652 96294.');
-      }
+      setErrorMessage('Unable to confirm your booking. Please try again or call +91 90652 96294.');
     } catch {
-      setErrorMessage('Network connection lost while confirming booking. Please call +91 90652 96294.');
+      setErrorMessage('Unable to connect. Please try again or call +91 90652 96294.');
     } finally {
       setIsSubmitting(false);
     }
@@ -321,9 +265,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     <button
                       type="button"
                       key={opt.label}
-                      onClick={() => setSelectedDate(opt.dateStr)}
+                      onClick={() => setSelectedDate(opt.value)}
                       className={`p-3.5 rounded-2xl border text-center transition-all cursor-pointer ${
-                        selectedDate === opt.dateStr
+                        selectedDate === opt.value
                           ? 'border-amber-500 bg-amber-50 text-slate-900 font-bold shadow-sm ring-1 ring-amber-500'
                           : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
                       }`}
@@ -467,7 +411,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
                 <div className="flex justify-between items-center pb-2 border-b border-slate-200">
                   <span className="font-bold text-slate-900">Scheduled Arrival</span>
-                  <span className="text-amber-600 font-bold">{selectedDate} • {selectedTime}</span>
+                  <span className="text-amber-600 font-bold">{dateOptions.find((option) => option.value === selectedDate)?.dateStr ?? selectedDate} • {selectedTime}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-slate-600">Location</span>

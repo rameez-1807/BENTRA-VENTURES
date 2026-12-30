@@ -1,3 +1,4 @@
+import { API_BASE } from '../config/api';
 import React, { useState } from 'react';
 import { 
   Send, 
@@ -11,8 +12,7 @@ import {
   MessageSquare,
   ShieldCheck 
 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-import { SITE_CONFIG } from '../config/site';
+import { SITE_CONFIG, WHATSAPP_CONTACTS, whatsappLink } from '../config/site';
 
 const VERTICAL_OPTIONS = [
   { id: 'it-digital', label: 'IT & Digital Solutions' },
@@ -67,12 +67,6 @@ export const CorporateEnquirySection: React.FC = () => {
 
     setIsSubmitting(true);
     const cleanPhone = formData.phone.replace(/\D/g, '');
-    const fallbackId = 'BV-' + Math.floor(100000 + Math.random() * 900000);
-    const API_BASE = import.meta.env.VITE_API_URL || 'https://bentra-ventures.onrender.com';
-
-    let success = false;
-
-    // 1. Try Backend API
     try {
       const res = await fetch(`${API_BASE}/api/leads`, {
         method: 'POST',
@@ -88,41 +82,17 @@ export const CorporateEnquirySection: React.FC = () => {
         }),
       });
 
-      if (res.ok) {
-        const json = await res.json();
-        setLeadRef(json.data?.id || fallbackId);
-        success = true;
+      const result = await res.json();
+      if (!res.ok || !result.success || !result.leadId) {
+        setErrorMessage('Unable to send your enquiry. Please try again or call +91 90652 96294.');
+        return;
       }
+      setLeadRef(result.leadId);
     } catch {
-      // Backend unavailable, fallback to direct Supabase
+      setErrorMessage('Unable to connect. Please try again or contact us by phone or email.');
+    } finally {
+      setIsSubmitting(false);
     }
-
-    // 2. Direct Supabase Fallback
-    if (!success) {
-      try {
-        const { data, error } = await supabase.from('leads').insert({
-          id: fallbackId,
-          full_name: formData.name.trim(),
-          phone: cleanPhone,
-          email: formData.email.trim() || null,
-          vertical: formData.vertical,
-          type: 'contact',
-          location_name: 'Patna Corporate Desk',
-          details: formData.message.trim(),
-        }).select();
-
-        if (!error && data && data.length > 0) {
-          setLeadRef(data[0].id || fallbackId);
-          success = true;
-        } else {
-          setErrorMessage('Unable to log your enquiry right now. Please call our Patna helpline directly at +91 90652 96294.');
-        }
-      } catch {
-        setErrorMessage('Network connection issue. Please connect with our team directly via phone or WhatsApp.');
-      }
-    }
-
-    setIsSubmitting(false);
   };
 
   const handleReset = () => {
@@ -187,14 +157,19 @@ export const CorporateEnquirySection: React.FC = () => {
                     <Phone className="w-4 h-4" />
                   </div>
                   <div>
-                    <strong className="block text-slate-900 font-semibold">Direct Telephone Line</strong>
+                    <strong className="block text-slate-900 font-semibold">Office phone numbers</strong>
                     <a 
                       href={SITE_CONFIG.contacts.phoneTel} 
                       className="text-[#0E2442] hover:text-[#00A3C4] font-bold text-xs sm:text-sm transition-colors"
                     >
                       {SITE_CONFIG.contacts.phoneFormatted}
                     </a>
-                    <span className="block text-[11px] text-slate-500">Toll-free / Direct Dispatch line</span>
+                    <a
+                      href={SITE_CONFIG.contacts.alternatePhoneTel}
+                      className="block text-[#0E2442] hover:text-[#00A3C4] font-bold text-xs sm:text-sm transition-colors"
+                    >
+                      {SITE_CONFIG.contacts.alternatePhoneFormatted}
+                    </a>
                   </div>
                 </div>
 
@@ -226,16 +201,20 @@ export const CorporateEnquirySection: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                <a
-                  href={SITE_CONFIG.contacts.whatsappLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors shadow-xs"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  <span>Instant WhatsApp Service Desk</span>
-                </a>
+              <div className="space-y-2 border-t border-slate-100 pt-3">
+                <p className="text-xs font-semibold text-slate-900">WhatsApp by department</p>
+                {(Object.keys(WHATSAPP_CONTACTS) as (keyof typeof WHATSAPP_CONTACTS)[]).map((sector) => (
+                  <a
+                    key={sector}
+                    href={whatsappLink(sector)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+                  >
+                    <MessageSquare aria-hidden="true" className="size-4" />
+                    {WHATSAPP_CONTACTS[sector].label}
+                  </a>
+                ))}
               </div>
             </div>
 

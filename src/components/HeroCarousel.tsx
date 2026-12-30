@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowRight, Pause, Play } from 'lucide-react';
 
 interface HeroCarouselProps {
   onOpenQuoteModal: (vertical?: string) => void;
@@ -61,16 +61,17 @@ export const HERO_SLIDES: SlideData[] = [
 export const HeroCarousel: React.FC<HeroCarouselProps> = ({ onOpenQuoteModal }) => {
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isHovering, setIsHovering] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const DURATION = 5000;
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || isHovering || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = setInterval(() => {
       setCurrent((prev) => (prev + 1) % HERO_SLIDES.length);
     }, DURATION);
     return () => clearInterval(timer);
-  }, [isPaused, current]);
+  }, [isPaused, isHovering, current]);
 
   const prev = () => setCurrent((c) => (c - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
   const next = () => setCurrent((c) => (c + 1) % HERO_SLIDES.length);
@@ -84,11 +85,11 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ onOpenQuoteModal }) 
     >
       <div
         className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-slate-200/50 bg-[#0B1523] min-h-[340px] sm:min-h-[380px] md:min-h-[420px] flex items-center"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
+        onMouseEnter={() => setIsHovering(true)}
+        onMouseLeave={() => setIsHovering(false)}
         onTouchStart={(e) => { touchStartX.current = e.targetTouches[0].clientX; }}
         onTouchEnd={(e) => {
-          if (!touchStartX.current) return;
+          if (touchStartX.current === null) return;
           const diff = touchStartX.current - e.changedTouches[0].clientX;
           if (diff > 40) next();
           else if (diff < -40) prev();
@@ -100,14 +101,11 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ onOpenQuoteModal }) 
           <img
             key={slide.id}
             src={slide.image}
-            alt={slide.headline}
-            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
+            alt=""
+            className={`absolute inset-0 w-full h-full object-cover motion-safe:transition-opacity motion-safe:duration-700 ${
               idx === current ? 'opacity-100 scale-100' : 'opacity-0 pointer-events-none'
             }`}
-            style={{
-              transition: 'opacity 0.7s ease-in-out, transform 4s ease-out',
-              transform: idx === current ? 'scale(1.02)' : 'scale(1)',
-            }}
+
           />
         ))}
 
@@ -115,7 +113,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ onOpenQuoteModal }) 
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/75 to-slate-900/35" />
 
         {/* Hero Slide Content (Left Aligned matching Reference Screenshot) */}
-        <div className="relative z-10 w-full p-6 sm:p-10 md:p-14 lg:p-16 flex flex-col justify-center">
+        <div className="relative z-10 w-full px-6 pt-10 pb-20 sm:px-12 sm:pt-14 sm:pb-24 lg:px-16 flex flex-col justify-center">
           
           {/* Pill Badge with Dot */}
           <div className="mb-3 sm:mb-4">
@@ -165,40 +163,20 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ onOpenQuoteModal }) 
 
         </div>
 
-        {/* Circular Prev Arrow Button */}
-        <button
-          onClick={prev}
-          className="absolute left-3 sm:left-5 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-950/45 hover:bg-slate-900/80 text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-md"
-          aria-label="Previous slide"
-        >
-          <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
-        </button>
-
-        {/* Circular Next Arrow Button */}
-        <button
-          onClick={next}
-          className="absolute right-3 sm:right-5 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-950/45 hover:bg-slate-900/80 text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-md"
-          aria-label="Next slide"
-        >
-          <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
-        </button>
-
-        {/* Bottom Center Pagination Indicators */}
-        <div className="absolute bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
-          {HERO_SLIDES.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => setCurrent(idx)}
-              className={`rounded-full transition-all duration-300 cursor-pointer ${
-                idx === current
-                  ? 'w-7 h-2 bg-white'
-                  : 'w-2 h-2 bg-white/40 hover:bg-white/70'
-              }`}
-              aria-label={`Go to slide ${idx + 1}`}
-            />
-          ))}
+        <div className="absolute bottom-4 left-6 z-20 flex items-center gap-2 sm:left-12 lg:left-16">
+          <button type="button" onClick={prev} className="grid size-11 place-items-center rounded-lg bg-slate-950/70 text-white hover:bg-slate-900" aria-label="Previous slide">
+            <ChevronLeft className="size-5" />
+          </button>
+          <span className="min-w-12 text-center text-sm font-medium tabular-nums text-white">
+            {current + 1} / {HERO_SLIDES.length}
+          </span>
+          <button type="button" onClick={next} className="grid size-11 place-items-center rounded-lg bg-slate-950/70 text-white hover:bg-slate-900" aria-label="Next slide">
+            <ChevronRight className="size-5" />
+          </button>
+          <button type="button" onClick={() => setIsPaused((paused) => !paused)} className="grid size-11 place-items-center rounded-lg bg-slate-950/70 text-white hover:bg-slate-900 motion-reduce:hidden" aria-label={isPaused ? 'Play slideshow' : 'Pause slideshow'}>
+            {isPaused ? <Play className="size-4" /> : <Pause className="size-4" />}
+          </button>
         </div>
-
       </div>
     </section>
   );

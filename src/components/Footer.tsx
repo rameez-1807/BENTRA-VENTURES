@@ -10,7 +10,7 @@ import {
   Globe,
   Clock
 } from 'lucide-react';
-import { SITE_CONFIG } from '../config/site';
+import { SITE_CONFIG, enquiryEmailLink } from '../config/site';
 
 interface FooterProps {
   onOpenQuoteModal: (vertical?: string) => void;
@@ -45,12 +45,12 @@ export const Footer: React.FC<FooterProps> = ({ onOpenQuoteModal }) => {
               <Phone className="w-3.5 h-3.5 text-amber-400" /> {SITE_CONFIG.contacts.phoneFormatted}
             </a>
             <a
-              href={SITE_CONFIG.contacts.whatsappLink}
+              href={enquiryEmailLink()}
               target="_blank"
               rel="noopener noreferrer"
               className="px-5 py-3 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 font-semibold text-xs border border-emerald-800/60 transition-colors flex items-center gap-2"
             >
-              <MessageSquare className="w-3.5 h-3.5" /> WhatsApp Desk
+              <MessageSquare className="w-3.5 h-3.5" /> Email the desk
             </a>
           </div>
         </div>
@@ -218,12 +218,12 @@ export const Footer: React.FC<FooterProps> = ({ onOpenQuoteModal }) => {
 
             <div className="pt-2">
               <a
-                href={SITE_CONFIG.contacts.whatsappLink}
+                href={enquiryEmailLink()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs text-emerald-400 hover:text-emerald-300 font-semibold"
               >
-                <MessageSquare className="w-3.5 h-3.5" /> 24/7 WhatsApp Service Desk
+                <MessageSquare className="w-3.5 h-3.5" /> Email the service desk
               </a>
             </div>
           </div>
