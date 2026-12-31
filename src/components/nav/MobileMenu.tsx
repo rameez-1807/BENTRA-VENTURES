@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { 
   X, 
   ChevronDown, 
@@ -16,7 +16,7 @@ import {
   MapPin,
   Compass
 } from 'lucide-react';
-import { SITE_CONFIG, whatsappLinkForPage } from '../../config/site';
+import { SITE_CONFIG } from '../../config/site';
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -25,7 +25,6 @@ interface MobileMenuProps {
 }
 
 export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, onOpenQuoteModal }) => {
-  const { pathname } = useLocation();
   const [openCompany, setOpenCompany] = useState(false);
   const [openVerticals, setOpenVerticals] = useState(false);
 
@@ -80,13 +79,13 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, onOpenQ
             <ArrowRight className="w-4 h-4 text-slate-400" />
           </Link>
 
-          {/* Board of Directors */}
+          {/* Director Message */}
           <Link
-            to="/about#directors"
+            to="/about#director"
             onClick={onClose}
             className="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold text-slate-800 hover:bg-slate-50 text-sm"
           >
-            <span>Board of Directors</span>
+            <span>Director Message</span>
             <ArrowRight className="w-4 h-4 text-slate-400" />
           </Link>
 
@@ -125,7 +124,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, onOpenQ
                   <span>Leadership & Vision</span>
                 </Link>
                 <Link
-                  to="/about#directors"
+                  to="/about#director"
                   onClick={onClose}
                   className="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 text-slate-700 font-medium"
                 >
@@ -234,7 +233,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, onOpenQ
               <span>Call Us</span>
             </a>
             <a
-              href={whatsappLinkForPage(pathname)}
+              href={SITE_CONFIG.contacts.whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
               className="py-2.5 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center justify-center gap-1.5 shadow-xs"

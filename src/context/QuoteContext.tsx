@@ -16,8 +16,14 @@ export const QuoteProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [initialDetails, setInitialDetails] = useState('');
 
   const openQuoteModal = useCallback((vertical?: string, details?: string) => {
-    setSelectedVertical(vertical ?? 'realty-infrastructure');
-    setInitialDetails(details ?? '');
+    if (vertical) {
+      setSelectedVertical(vertical);
+    }
+    if (details) {
+      setInitialDetails(details);
+    } else {
+      setInitialDetails('');
+    }
     setIsOpen(true);
   }, []);
 

@@ -1,4 +1,3 @@
-import { SITE_CONFIG } from '../../config/site';
 import React, { useState } from 'react';
 import { 
   X, 
@@ -46,7 +45,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   }, 0);
 
   // Safety & convenience fee
-  const serviceFee = itemsSubtotal > 0 ? SITE_CONFIG.rates.facilityDoorstepFee : 0;
+  const serviceFee = itemsSubtotal > 0 ? 29 : 0;
 
   // Calculate promo discount
   let discountAmount = 0;

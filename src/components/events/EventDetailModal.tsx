@@ -22,7 +22,7 @@ interface EventDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
   onBookEvent: (event: EventItem) => void;
-  onOpenEmail: (event: EventItem) => void;
+  onOpenWhatsApp: (event: EventItem) => void;
 }
 
 export const EventDetailModal: React.FC<EventDetailModalProps> = ({
@@ -30,7 +30,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   isOpen,
   onClose,
   onBookEvent,
-  onOpenEmail
+  onOpenWhatsApp
 }) => {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
@@ -93,11 +93,11 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => onOpenEmail(event)}
+              onClick={() => onOpenWhatsApp(event)}
               className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Email an enquiry</span>
+              <span className="hidden sm:inline">WhatsApp Inquire</span>
             </button>
 
             <button
@@ -298,9 +298,9 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
             </button>
 
             <button
-              onClick={() => onOpenEmail(event)}
+              onClick={() => onOpenWhatsApp(event)}
               className="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider shadow-md transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-              title="Instant Email the desk"
+              title="Instant WhatsApp Desk"
             >
               <MessageSquare className="w-4 h-4" />
             </button>
