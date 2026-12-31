@@ -1,5 +1,3 @@
-import { enquiryEmailLink } from '../config/site';
-import { API_BASE } from '../config/api';
 import { 
   EventItem, 
   HospitalityPackage, 
@@ -16,10 +14,13 @@ import {
   PAST_EVENT_MEDIA 
 } from '../data/eventsData';
 
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) || 
+  (typeof window !== 'undefined' && window.location.hostname === 'localhost' ? 'http://localhost:5000' : 'https://bentra-ventures.onrender.com');
 
 class EventsService {
   private fallbackEvents: EventItem[] = [...INITIAL_EVENTS];
   private fallbackPackages: HospitalityPackage[] = [...HOSPITALITY_PACKAGES];
+  private fallbackInquiries: EventInquiry[] = [];
 
   /**
    * Fetch all events with optional filtering, search, and sorting.
@@ -136,34 +137,53 @@ class EventsService {
   /**
    * Submit an event inquiry / booking request
    */
-  async submitEventInquiry(inquiry: Omit<EventInquiry, 'id' | 'createdAt' | 'status'>): Promise<
-    { success: true; inquiry: EventInquiry; message: string } | { success: false }
-  > {
+  async submitEventInquiry(inquiry: Omit<EventInquiry, 'id' | 'createdAt' | 'status'>): Promise<{ success: boolean; inquiry: EventInquiry; storage: 'api' | 'fallback'; message: string }> {
+    const generatedId = `BVE-${Date.now().toString().slice(-6)}`;
+    const fullInquiry: EventInquiry = {
+      ...inquiry,
+      id: generatedId,
+      createdAt: new Date().toISOString(),
+      status: 'PENDING_REVIEW'
+    };
+
     try {
       const response = await fetch(`${API_BASE}/api/event-inquiries`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(inquiry),
+        body: JSON.stringify(fullInquiry),
         signal: AbortSignal.timeout(5000)
       });
-      if (!response.ok) return { success: false };
 
-      const result = await response.json();
-      if (!result.success || !result.inquiryId) return { success: false };
-
-      return {
-        success: true,
-        inquiry: {
-          ...inquiry,
-          id: result.inquiryId,
-          createdAt: new Date().toISOString(),
-          status: 'PENDING_REVIEW'
-        },
-        message: 'Your event enquiry has been sent.'
-      };
+      if (response.ok) {
+        const data = await response.json();
+        return {
+          success: true,
+          inquiry: data.inquiry || fullInquiry,
+          storage: 'api',
+          message: 'Your inquiry has been logged in the Brentra Enterprise System. Our Chief Event Architect will contact you shortly.'
+        };
+      }
     } catch {
-      return { success: false };
+      // Fallback in-memory and localStorage
     }
+
+    this.fallbackInquiries.unshift(fullInquiry);
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const existing = JSON.parse(localStorage.getItem('bv_event_inquiries') || '[]');
+        existing.unshift(fullInquiry);
+        localStorage.setItem('bv_event_inquiries', JSON.stringify(existing.slice(0, 50)));
+      }
+    } catch {
+      // Ignore localStorage issues
+    }
+
+    return {
+      success: true,
+      inquiry: fullInquiry,
+      storage: 'fallback',
+      message: 'Inquiry registered locally. Our event desk has also prepared a pre-filled WhatsApp confirmation.'
+    };
   }
 
   /**
@@ -183,9 +203,9 @@ class EventsService {
   }
 
   /**
-   * Generate Email link with full booking parameters pre-filled
+   * Generate WhatsApp link with full booking parameters pre-filled
    */
-  generateEnquiryEmailUrl(inquiry: Partial<EventInquiry>, customNote?: string): string {
+  generateWhatsAppUrl(inquiry: Partial<EventInquiry>, customNote?: string): string {
     const lines = [
       `*BRENTRA LUXURY EVENTS & HOSPITALITY DESK*`,
       `---------------------------------------`,
@@ -199,7 +219,8 @@ class EventsService {
       `*Budget Bracket:* ${inquiry.budgetRange || 'Flexible'}`,
       `*Special Notes:* ${inquiry.specialRequests || customNote || 'Please provide date availability and architectural layout blueprints.'}`
     ];
-    return enquiryEmailLink('Event enquiry', lines.join('\n'));
+    const encoded = encodeURIComponent(lines.join('\n'));
+    return `https://wa.me/919065296294?text=${encoded}`;
   }
 }
 

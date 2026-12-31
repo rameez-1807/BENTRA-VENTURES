@@ -1,4 +1,3 @@
-import { SITE_CONFIG, enquiryEmailLink } from '../config/site';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
@@ -190,7 +189,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenQuoteModal }) => {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-[#0E2442]">Brentra Corporate Secretariat (HQ)</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">{SITE_CONFIG.headquarters.fullFormatted}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">Preven Vila, Flat 34, New Khajoorbana, Patna – Executive Desk & Architectural Studios.</p>
                   </div>
                 </div>
 
@@ -325,12 +324,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenQuoteModal }) => {
                 Inquire With Central Desk
               </button>
               <a
-                href={enquiryEmailLink()}
+                href="https://wa.me/919142144940"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors"
               >
-                Email the desk
+                WhatsApp Desk
               </a>
             </div>
           </div>

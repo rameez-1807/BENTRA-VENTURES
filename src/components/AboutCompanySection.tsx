@@ -1,4 +1,3 @@
-import { SITE_CONFIG } from '../config/site';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Target, Compass, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
@@ -99,7 +98,7 @@ export const AboutCompanySection: React.FC = () => {
                     Corporate Headquarters
                   </p>
                   <p className="text-sm font-bold text-[#0E2442]">
-                    {SITE_CONFIG.headquarters.address}, {SITE_CONFIG.headquarters.city}
+                    Preven Vila, New Khajoorbana, Patna
                   </p>
                   <p className="text-xs text-slate-600">
                     PIN: 800006 &bull; Bihar, India
